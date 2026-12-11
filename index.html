@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KRESTA 2.0 — Interactive Prototype</title>
+<meta name="claude:search" content="A clickable, bilingual (English/French) story-style prototype of a student admissions platform: a student creates an ID, finds verified schools, applies, a parent approves on WhatsApp, and schools answer by dashboard or email. Step-by-step presenter mode with phone and dashboard mockups, Next/Back controls and plain-language captions.">
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#eef2f7;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+
+.top{position:sticky;top:0;z-index:60;background:#0b1220;color:#e2e8f0;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo small{display:block;font-weight:600;color:#94a3b8;font-size:11px}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#1d4ed8,#0f766e);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;flex-shrink:0}
+.steps{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.dots{display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:#334155;border:0;padding:0}
+.dot.past{background:#3b82f6}
+.dot.on{background:#93c5fd;transform:scale(1.3)}
+.step-name{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:#1e293b;border:1px solid #334155;border-radius:9px;overflow:hidden}
+.seg button{background:none;border:0;color:#94a3b8;padding:7px 11px;font-size:12px;font-weight:800}
+.seg button.on{background:#334155;color:#fff}
+.tog{background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
+.tog.on{background:#713f12;border-color:#f59e0b;color:#fde68a}
+.navg{display:flex;gap:8px}
+.tbtn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:800}
+.tbtn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.tbtn:disabled{opacity:.35;cursor:default}
+
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;max-width:1560px;margin:0 auto;padding:22px}
+.narr{position:sticky;top:78px;align-self:start;background:#fff;border-radius:18px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2563eb;margin-bottom:6px}
+.narr h1{font-size:21px;line-height:1.25;margin:0 0 10px}
+.narr p{margin:0 0 14px;color:#334155;font-size:14.5px}
+.try{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.try b{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#64748b}
+.try ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:#334155}
+.try li{margin:4px 0}
+.doit{width:100%;background:#eff6ff;color:#1d4ed8;border:1px dashed #93c5fd;border-radius:11px;padding:11px;font-weight:800;font-size:13.5px}
+.donebox{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:11px;padding:10px 12px;font-weight:700;font-size:13.5px}
+.refs{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:#64748b}
+.refs label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.refs code{display:block;margin-top:6px;font-size:11.5px;color:#475569;background:#f1f5f9;padding:6px 8px;border-radius:7px}
+.disc{font-size:11.5px;color:#94a3b8;margin-top:12px}
+
+.stage{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;align-items:flex-start;min-width:0}
+.fw{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.fw.wide{flex:1 1 540px;max-width:820px;align-items:stretch}
+.flabel{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#64748b;text-align:center}
+
+.phone{width:360px;height:740px;background:#0b1220;border-radius:44px;padding:11px;box-shadow:0 24px 60px rgba(15,23,42,.28);position:relative;flex-shrink:0}
+.screen{height:100%;background:#fff;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:22px;background:#0b1220;border-radius:14px;z-index:3}
+.sbar{height:32px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:4px 24px 0;font-size:12px;font-weight:700}
+.sbar .net{font-size:11px;display:flex;gap:6px}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.bnav{display:flex;border-top:1px solid var(--line);background:#fff;flex-shrink:0;padding-bottom:6px}
+.bnav button{flex:1;background:none;border:0;padding:8px 0 3px;font-size:10px;font-weight:700;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.bnav button.on{color:#1d4ed8}
+.bnav svg{width:21px;height:21px}
+.bnav .nb{position:absolute;top:3px;left:calc(50% + 6px);background:#dc2626;color:#fff;border-radius:9px;font-size:9.5px;padding:0 5px}
+.banner{position:absolute;top:38px;left:10px;right:10px;z-index:10;background:rgba(15,23,42,.95);color:#fff;border-radius:16px;padding:10px 12px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:drop .35s ease;cursor:pointer}
+.banner .bt{font-size:10.5px;font-weight:800;color:#93c5fd;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+
+.ph{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:#fff;position:sticky;top:0;z-index:2}
+.ph h2{font-size:16px;margin:0;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{background:#f1f5f9;border:0;border-radius:50%;width:30px;height:30px;font-size:16px;font-weight:800;flex-shrink:0}
+.pad{padding:14px 16px 22px}
+.h3{font-size:13px;font-weight:800;margin:16px 0 8px}
+.muted{color:#64748b}
+.small{font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.tapcard{cursor:pointer}
+.tapcard:hover{border-color:#93c5fd}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:11px;padding:11px 14px;font-weight:800;font-size:14px;text-align:center}
+.btn.block{width:100%;margin-top:6px}
+.btn.pri{background:#1d4ed8;color:#fff}
+.btn.ok{background:#047857;color:#fff}
+.btn.out{background:#fff;border-color:#cbd5e1;color:#0f172a}
+.btn.bad{background:#fff;border-color:#fecaca;color:#b91c1c}
+.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.4;cursor:default}
+.linkbtn{background:none;border:0;color:#1d4ed8;font-weight:700;font-size:12.5px;padding:6px 0;text-decoration:underline}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{flex-wrap:wrap}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:11.5px;font-weight:800;color:#475569;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 11px;font-size:14px;background:#fff;color:#0f172a}
+.radio{display:flex;gap:8px}
+.radio label{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:9px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.radio input{display:none}
+.radio label.on{border-color:#1d4ed8;background:#eff6ff;color:#1d4ed8}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.p-green{background:#dcfce7;color:#047857}.p-blue{background:#dbeafe;color:#1d4ed8}.p-amber{background:#fef3c7;color:#92400e}.p-red{background:#fee2e2;color:#b91c1c}.p-purple{background:#ede9fe;color:#6d28d9}.p-gray{background:#f1f5f9;color:#475569}
+.note{border-radius:12px;padding:10px 12px;font-size:12.5px;margin:10px 0}
+.n-blue{background:#eff6ff;color:#1e3a8a}.n-amber{background:#fffbeb;color:#92400e}.n-green{background:#ecfdf5;color:#065f46}.n-gray{background:#f1f5f9;color:#334155}.n-red{background:#fef2f2;color:#991b1b}.n-purple{background:#f5f3ff;color:#4c1d95}
+.crest{border-radius:11px;color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap;color:#334155}
+.chip.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.search{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.facts{width:100%;border-collapse:collapse;font-size:12.5px}
+.facts td{padding:8px 0;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.facts td:first-child{color:#64748b;font-weight:700;width:38%;padding-right:8px}
+.sbanner{height:110px;border-radius:14px;margin-bottom:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px}
+.sbanner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 14px,transparent 14px 28px)}
+.lowdata .sbanner{display:none}
+.ldnote{display:none}
+.lowdata .ldnote{display:block}
+.idcard{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,#1e3a8a,#0f766e);box-shadow:0 10px 24px rgba(30,58,138,.3)}
+.idnum{font-size:25px;font-weight:900;letter-spacing:.05em}
+.qr{background:#fff;border-radius:10px;padding:6px;width:90px;height:90px;flex-shrink:0}
+.tl{border-left:2px solid #e2e8f0;margin-left:6px;padding-left:14px}
+.tl .it{position:relative;margin-bottom:12px;font-size:12.5px}
+.tl .it::before{content:"";position:absolute;left:-21px;top:3px;width:12px;height:12px;border-radius:50%;background:#2563eb;border:2px solid #fff}
+.tl .it.n::before{background:#94a3b8}
+.act{display:flex;gap:10px;align-items:center;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:700;color:#78350f}
+.act .ar{margin-left:auto;font-size:18px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.check input{margin-top:2px;width:17px;height:17px;flex-shrink:0}
+.big-ok{width:66px;height:66px;border-radius:50%;background:#ecfdf5;color:#047857;display:grid;place-items:center;font-size:32px;margin:14px auto 8px}
+
+.wa-h{background:#075e54;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.wa-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#0f766e);display:grid;place-items:center;font-weight:900;font-size:13px}
+.wa-body{background:#efeae2;flex:1;overflow-y:auto;padding:12px 10px}
+.bub{background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;max-width:90%;margin-bottom:10px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bub .tm{font-size:10px;color:#94a3b8;text-align:right;margin-top:3px}
+.bub .lnk{display:block;margin-top:8px;border-top:1px solid #e2e8f0;padding-top:8px;text-align:center;color:#0369a1;font-weight:800;cursor:pointer}
+.bub .lnk.used{color:#94a3b8;cursor:default}
+.wa-day{text-align:center;font-size:11px;margin:4px 0 10px}
+.wa-day span{background:#fff;border-radius:8px;padding:3px 9px;color:#64748b}
+.wa-in{background:#f0f2f5;padding:8px;flex-shrink:0}
+.wa-in div{background:#fff;border-radius:18px;padding:8px 12px;color:#94a3b8;font-size:13px}
+
+.browser{width:100%;height:740px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.18);display:flex;flex-direction:column;border:1px solid #cbd5e1}
+.bbar{height:40px;background:#e2e8f0;display:flex;align-items:center;gap:8px;padding:0 12px;flex-shrink:0}
+.bd{width:11px;height:11px;border-radius:50%}
+.burl{flex:1;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:6px}
+.dash-h{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);flex-shrink:0}
+.dtabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);flex-shrink:0;overflow-x:auto}
+.dtab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-size:13px;font-weight:800;color:#64748b;white-space:nowrap}
+.dtab.on{color:#1d4ed8;border-color:#1d4ed8}
+.dtab.off{opacity:.45;cursor:default}
+.dgrid{display:grid;grid-template-columns:230px 1fr;flex:1;min-height:0}
+.dlist{border-right:1px solid var(--line);overflow-y:auto}
+.drow{padding:12px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:13px}
+.drow.on{background:#eff6ff}
+.drow.fake{cursor:default;opacity:.6}
+.ddet{overflow-y:auto;padding:16px 18px;flex:1}
+.thumb{width:70px;height:88px;border-radius:8px;background:linear-gradient(#f8fafc,#e2e8f0);border:1px solid #cbd5e1;display:grid;place-items:center;font-size:10px;color:#64748b;text-align:center;padding:4px;flex-shrink:0}
+.mail{display:grid;grid-template-columns:200px 1fr;flex:1;min-height:0}
+.mlist{border-right:1px solid var(--line);background:#f8fafc;overflow-y:auto}
+.mrow{padding:12px;border-bottom:1px solid var(--line);font-size:12.5px}
+.mrow.on{background:#fff;border-left:3px solid #1d4ed8}
+.mbody{overflow-y:auto;padding:18px 22px;font-size:13.5px}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.mbtn{border-radius:8px;padding:11px;font-weight:800;font-size:13px;border:0;color:#fff}
+.mbtn:disabled{opacity:.3;cursor:default}
+.mbtn.used{outline:3px solid #fbbf24;outline-offset:2px}
+.mtable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.mtable td{border:1px solid #e2e8f0;padding:7px 9px;vertical-align:top}
+.mtable td:first-child{background:#f8fafc;font-weight:700;width:34%}
+
+.hero{background:#fff;border-radius:22px;padding:32px;max-width:1000px;width:100%;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.hero h2{font-size:30px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.lead{font-size:16px;color:#475569;margin:0 0 22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.box{border-radius:16px;padding:16px 18px}
+.box h4{margin:0 0 8px;font-size:15px}
+.box ul{margin:0;padding-left:18px;font-size:13.5px;color:#334155}
+.box li{margin:5px 0}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.person{border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.av{width:54px;height:54px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff}
+.person b{display:block;font-size:14px}
+.person span{font-size:12px;color:#64748b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{background:#f8fafc;border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:30px;color:#1d4ed8}
+.stat span{font-size:12.5px;color:#475569;font-weight:700}
+.prom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.prom div{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;background:#f8fafc;border-radius:12px;padding:11px 12px}
+.prom i{font-style:normal;font-size:18px}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.ph4{border-radius:14px;padding:14px;border:1px solid var(--line);font-size:12.5px;color:#334155}
+.ph4 b{display:block;font-size:13.5px;color:#0f172a;margin-bottom:4px}
+.ph4 em{display:block;font-style:normal;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.ph4.now{border:2px solid #2563eb;background:#eff6ff}
+.sec{font-size:16px;font-weight:800;margin:0 0 12px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:100;max-width:min(540px,92vw);box-shadow:0 12px 30px rgba(0,0,0,.3);display:none;text-align:center}
+
+@media (max-width:1180px){.layout{grid-template-columns:1fr}.narr{position:static}}
+@media (max-width:900px){.dgrid,.mail{grid-template-columns:1fr}.dlist,.mlist{border-right:0;border-bottom:1px solid var(--line);max-height:170px}.browser{height:auto;min-height:600px}.two,.prom{grid-template-columns:1fr}.cast,.stats,.road{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){
+ .top{padding:8px 10px;gap:8px}
+ .logo small,.step-name{display:none}
+ .steps{order:3;flex-basis:100%;justify-content:center}
+ .navg{position:fixed;left:0;right:0;bottom:0;background:#0b1220;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:70;border-top:1px solid #1e293b}
+ .navg .tbtn{flex:1;padding:13px}
+ .layout{padding:10px 10px 90px;gap:14px}
+ .narr{padding:16px}
+ .narr h1{font-size:18px}
+ .phone{width:100%;max-width:420px;height:calc(100svh - 160px);min-height:600px;border-radius:30px;padding:6px}
+ .screen{border-radius:25px}
+ .notch{display:none}
+ .hero{padding:20px}
+ .hero h2{font-size:23px}
+ .mbtns{grid-template-columns:1fr}
+ .toast{bottom:90px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+/* ============ PART 1: data, state, helpers ============ */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+const P = { lang: lsGet('kresta_demo_lang') || 'en', low: false, refs: false };
+function tr(en, fr) { return P.lang === 'fr' ? fr : en; }
+function L(o) { return (o && typeof o === 'object' && 'en' in o) ? (P.lang === 'fr' ? o.fr : o.en) : o; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const MON = { en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], fr:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'] };
+const DOW = { en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], fr:['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'] };
+function fmt(iso, mode, lang) {
+  mode = mode || 'd'; lang = lang || P.lang;
+  const [dp, tp] = iso.split('T'); const [y, m, d] = dp.split('-').map(Number);
+  let s = `${d} ${MON[lang][m-1]} ${y}`;
+  if (mode === 'dow' || mode === 'dowt') s = `${DOW[lang][new Date(y, m-1, d).getDay()]} ${s}`;
+  if ((mode === 'dt' || mode === 'dowt') && tp) s += lang === 'fr' ? ` à ${tp.replace(':','h')}` : `, ${tp}`;
+  return s;
+}
+function hhmm(iso) { return iso.split('T')[1] || ''; }
+function num(n, lang) { return n.toLocaleString((lang || P.lang) === 'fr' ? 'fr-FR' : 'en-US'); }
+function money(n, lang) { return num(n, lang) + ' FCFA'; }
+function mask(p) { return p.replace(/(\+237 \d{3}) \d{2} \d{2} (\d{2})/, '$1 •• •• $2'); }
+
+const T = {
+  start:'2026-12-10T17:38', signup:'2026-12-10T17:40', verify:'2026-12-10T17:55',
+  submit:'2026-12-10T18:02', approve:'2026-12-10T18:20', hsub:'2026-12-10T18:40', happ:'2026-12-10T18:45',
+  receipt:'2026-12-11T09:15', hreceipt:'2026-12-11T09:20', received:'2026-12-11T10:30', fee:'2026-12-11T10:32',
+  docs:'2026-12-11T10:34', invite:'2026-12-11T10:35', decline:'2026-12-11T10:40', confirm:'2026-12-11T12:01',
+  docsUp:'2026-12-11T13:00', email:'2026-12-11T14:05', exam:'2026-12-19T08:00', offer:'2026-12-21T15:00',
+  replyBy:'2026-12-28T23:59', meeting:'2027-01-04T10:00', accept:'2026-12-22T08:12', noresp:'2026-12-29T00:00',
+  reopen:'2026-12-30T09:00', newReply:'2027-01-06T23:59', today:'2026-12-10'
+};
+
+/* Schools — all fictional. Ordered by distance from Buea. */
+const SCHOOLS = [
+  { id:'bfc', name:'Bright Future College', town:'Buea', region:{en:'South West',fr:'Sud-Ouest'}, km:2, color:'#1d4ed8', init:'BF',
+    claimed:true, verified:true, mode:'dash', lang:'en', boarding:true,
+    type:{en:'Private secondary & high school',fr:'Établissement privé (secondaire et lycée)'}, level:{en:'Form 1 – Upper Sixth',fr:'Form 1 – Upper Sixth'},
+    progs:[{en:'Lower Sixth — Science (PCM)',fr:'Lower Sixth — Sciences (PCM)'},{en:'Lower Sixth — Science (PCB)',fr:'Lower Sixth — Sciences (PCB)'},{en:'Lower Sixth — Arts',fr:'Lower Sixth — Lettres'}],
+    tuition:[180000,220000], appFee:5000, deadline:'2027-01-15',
+    reqs:{en:['Form 5 report card or GCE O Level results','Birth certificate','1 passport photo'],fr:['Bulletin de Form 5 ou résultats du GCE O Level','Acte de naissance','1 photo d’identité']},
+    contact:'+237 650 000 001', momo:'650 000 001', updated:'2026-12-02', appNo:'BF-2031' },
+  { id:'hcc', name:'Hilltop Comprehensive College', town:'Limbe', region:{en:'South West',fr:'Sud-Ouest'}, km:24, color:'#0f766e', init:'HC',
+    claimed:true, verified:true, mode:'email', lang:'en', boarding:false,
+    type:{en:'Private secondary & high school',fr:'Établissement privé (secondaire et lycée)'}, level:{en:'Form 1 – Upper Sixth',fr:'Form 1 – Upper Sixth'},
+    progs:[{en:'Lower Sixth — Science',fr:'Lower Sixth — Sciences'},{en:'Lower Sixth — Arts',fr:'Lower Sixth — Lettres'},{en:'Technical — Electricity',fr:'Technique — Électricité'}],
+    tuition:[120000,150000], appFee:3000, deadline:'2027-01-20',
+    reqs:{en:['Form 5 report card','Birth certificate'],fr:['Bulletin de Form 5','Acte de naissance']},
+    contact:'+237 650 000 002', momo:'650 000 002', updated:'2026-11-28', appNo:'HC-1187' },
+  { id:'ces', name:'Collège Espoir', town:'Kumba', region:{en:'South West',fr:'Sud-Ouest'}, km:65, color:'#64748b', init:'CE',
+    claimed:false, verified:false, mode:null, lang:'en', boarding:null,
+    type:{en:'Secondary school',fr:'Établissement secondaire'}, level:{en:'Form 1 – Form 5',fr:'Form 1 – Form 5'},
+    progs:[{en:'General secondary (Form 1 – Form 5)',fr:'Secondaire général (Form 1 – Form 5)'}], tuition:null, appFee:0 },
+  { id:'lbh', name:'Lycée Bilingue Horizon', town:'Douala', region:{en:'Littoral',fr:'Littoral'}, km:70, color:'#7c3aed', init:'LH',
+    claimed:true, verified:false, mode:'dash', lang:'bi', boarding:false, visit:'2026-12-14',
+    type:{en:'Public bilingual secondary & high school',fr:'Lycée bilingue public'}, level:{en:'Form 1 / 6e – Upper Sixth / Terminale',fr:'Form 1 / 6e – Upper Sixth / Terminale'},
+    progs:[{en:'Seconde C',fr:'Seconde C'},{en:'Première D',fr:'Première D'},{en:'Lower Sixth — Science',fr:'Lower Sixth — Sciences'}],
+    tuition:[25000,25000], appFee:0, deadline:'2027-01-31',
+    reqs:{en:['Last report card','Birth certificate'],fr:['Dernier bulletin','Acte de naissance']},
+    contact:'+237 650 000 003', updated:'2026-12-05' },
+  { id:'esv', name:'Institut Étoile du Savoir', town:'Yaoundé', region:{en:'Centre',fr:'Centre'}, km:300, color:'#b45309', init:'ES',
+    claimed:true, verified:true, mode:'dash', lang:'fr', boarding:true,
+    type:{en:'Private French-speaking secondary & high school',fr:'Établissement privé francophone (secondaire et lycée)'}, level:{en:'6e – Terminale',fr:'6e – Terminale'},
+    progs:[{en:'Seconde C',fr:'Seconde C'},{en:'Première D',fr:'Première D'},{en:'Terminale C',fr:'Terminale C'}],
+    tuition:[250000,300000], appFee:10000, deadline:'2027-01-10',
+    reqs:{en:['Last report card (bulletin)','Birth certificate','2 passport photos'],fr:['Dernier bulletin','Acte de naissance','2 photos d’identité']},
+    contact:'+237 650 000 004', momo:'650 000 004', updated:'2026-11-30', appNo:'ES-0412' }
+];
+function school(id) { return SCHOOLS.find(s => s.id === id); }
+
+/* Scholarships — all fictional providers. */
+const SCHOLS = [
+  { id:'s1', title:{en:'Excellence in Science Award',fr:'Prix d’excellence en sciences'}, prov:{en:'Avenir Jeunesse Foundation',fr:'Fondation Avenir Jeunesse'},
+    level:{en:'After Upper Sixth / Terminale (1st year of university)',fr:'Après l’Upper Sixth / la Terminale (1re année d’université)'}, field:{en:'Sciences & engineering',fr:'Sciences et ingénierie'},
+    country:{en:'Cameroon',fr:'Cameroun'}, covers:{en:'Full tuition for year 1 + 100,000 FCFA for books',fr:'Scolarité de la 1re année + 100 000 FCFA pour les livres'}, full:true,
+    elig:{en:'GCE A Level (2 science passes) or BAC C/D; under 21',fr:'GCE A Level (2 matières scientifiques) ou BAC C/D ; moins de 21 ans'},
+    docs:{en:'Last two report cards, birth certificate, one-page motivation letter',fr:'Deux derniers bulletins, acte de naissance, lettre de motivation d’une page'},
+    deadline:'2027-01-30', checked:'2026-12-03',
+    how:{en:'We found this call on the foundation’s official website, then phoned the foundation on the number listed there to confirm dates and amounts. Applying is free.',fr:'Nous avons trouvé cet appel sur le site officiel de la fondation, puis nous l’avons appelée au numéro indiqué pour confirmer les dates et montants. La candidature est gratuite.'} },
+  { id:'s2', title:{en:'Women in Tech Bursary',fr:'Bourse Femmes et Technologie'}, prov:{en:'Mboa Digital (tech company)',fr:'Mboa Digital (entreprise technologique)'},
+    level:{en:'HND or Bachelor’s degree',fr:'BTS/HND ou Licence'}, field:{en:'Computing & software',fr:'Informatique et logiciel'},
+    country:{en:'Cameroon',fr:'Cameroun'}, covers:{en:'50% of tuition + a 3-month internship',fr:'50 % de la scolarité + un stage de 3 mois'}, full:false,
+    elig:{en:'Female students admitted to a computing programme in Cameroon',fr:'Étudiantes admises dans une filière informatique au Cameroun'},
+    docs:{en:'Admission letter, last report card, short essay',fr:'Lettre d’admission, dernier bulletin, court essai'},
+    deadline:'2026-12-18', checked:'2026-12-01',
+    how:{en:'Checked against the company’s official careers page and confirmed by email with its HR team.',fr:'Vérifiée sur la page carrières officielle de l’entreprise et confirmée par e-mail avec son service RH.'} },
+  { id:'s3', title:{en:'Global Futures Undergraduate Scholarship',fr:'Bourse de licence Global Futures'}, prov:{en:'Northfield University (abroad, open to Cameroonians)',fr:'Université de Northfield (à l’étranger, ouverte aux Camerounais)'},
+    level:{en:'Bachelor’s degree',fr:'Licence'}, field:{en:'Any field',fr:'Toutes filières'},
+    country:{en:'Abroad',fr:'À l’étranger'}, covers:{en:'Full tuition + monthly living allowance',fr:'Scolarité complète + allocation mensuelle'}, full:true,
+    elig:{en:'GCE A Level or BAC with strong results; English test',fr:'GCE A Level ou BAC avec de bons résultats ; test d’anglais'},
+    docs:{en:'Transcripts, two reference letters, passport',fr:'Relevés de notes, deux lettres de recommandation, passeport'},
+    deadline:'2027-03-01', checked:'2026-11-25',
+    how:{en:'Checked on the university’s official scholarships page. You apply on the university’s own portal.',fr:'Vérifiée sur la page officielle des bourses de l’université. La candidature se fait sur le portail de l’université.'} },
+  { id:'s4', title:{en:'Vocational Skills Grant 2026',fr:'Bourse de formation professionnelle 2026'}, prov:{en:'Buea Artisans’ Cooperative',fr:'Coopérative des artisans de Buea'},
+    level:{en:'Vocational training',fr:'Formation professionnelle'}, field:{en:'Electricity, plumbing, tailoring',fr:'Électricité, plomberie, couture'},
+    country:{en:'Cameroon',fr:'Cameroun'}, covers:{en:'Training fees + starter tool kit',fr:'Frais de formation + kit d’outils de départ'}, full:false,
+    elig:{en:'Ages 16–25',fr:'16 à 25 ans'}, docs:{en:'Birth certificate, last report card',fr:'Acte de naissance, dernier bulletin'},
+    deadline:'2026-11-30', checked:'2026-11-10',
+    how:{en:'Confirmed in person with the cooperative’s office and its published notice.',fr:'Confirmée en personne auprès du bureau de la coopérative et de son avis publié.'} }
+];
+function scholStatus(s) {
+  const d = (new Date(s.deadline) - new Date(T.today)) / 86400000;
+  if (d < 0) return 'closed'; if (d <= 14) return 'soon'; return 'open';
+}
+
+/* Feed — Phase 1: only KRESTA posts (FD-02). */
+const FEED = [
+  { type:'event', date:'2026-12-09', title:{en:'Open day at Bright Future College — Sat 12 Dec, 9:00. Parents welcome.',fr:'Journée portes ouvertes à Bright Future College — sam. 12 déc., 9h. Parents bienvenus.'} },
+  { type:'schol', date:'2026-12-08', title:{en:'Women in Tech Bursary closes on 18 Dec — apply on the official page.',fr:'La Bourse Femmes et Technologie ferme le 18 déc. — candidature sur la page officielle.'}, schol:'s2' },
+  { type:'news', date:'2026-12-07', title:{en:'GCE students: 5 documents to prepare before applying to Lower Sixth.',fr:'Élèves du GCE : 5 documents à préparer avant de postuler en Lower Sixth.'} },
+  { type:'event', date:'2026-12-05', title:{en:'Institut Étoile du Savoir: entrance exam registration opens on 4 Jan.',fr:'Institut Étoile du Savoir : inscriptions au concours d’entrée dès le 4 janv.'} }
+];
+
+/* The 12 application statuses (TR-01). */
+const ST = {
+  NS:{en:'Not submitted',fr:'Non soumise',c:'gray'}, SUB:{en:'Submitted',fr:'Soumise',c:'blue'},
+  REC:{en:'Received',fr:'Reçue',c:'blue'}, REV:{en:'Under review',fr:'En cours d’examen',c:'blue'},
+  DOCS:{en:'More documents needed',fr:'Documents supplémentaires requis',c:'amber'},
+  INV:{en:'Interview or exam invited',fr:'Invité(e) à un examen ou entretien',c:'amber'},
+  OFFER:{en:'Offer made',fr:'Offre faite',c:'purple'}, ACC:{en:'Offer accepted',fr:'Offre acceptée',c:'green'},
+  DECL:{en:'Offer declined',fr:'Offre refusée',c:'gray'}, NORESP:{en:'No response',fr:'Sans réponse',c:'amber'},
+  SDEC:{en:'Declined by school',fr:'Refusée par l’école',c:'red'}, WD:{en:'Withdrawn',fr:'Retirée',c:'gray'}
+};
+const SENT = ['SUB','REC','REV','DOCS','INV','OFFER'];
+const ACTIVE = ['NS','SUB','REC','REV','DOCS','INV','OFFER'];
+
+function fresh() {
+  return {
+    now: T.start, silent: false, banner: null,
+    student: { created:false, name:'Neba Tanyi', dob:'2010-03-12', phone:'+237 677 12 34 56', school:'bfc', level:'Form 5',
+      track:'GCE', lang:'en', parentName:'Peter Tanyi', parentPhone:'+237 699 88 77 66', idStatus:'none' },
+    apps: [],
+    ui: { screen:'su-phone', tab:'home', school:null, schol:null, app:null, apply:null, q:'', chips:[], feed:'all', otp:'', picked:{}, wdArm:null, suggestOff:false },
+    fui: { page:null },
+    sui: { tab:'ids', sel:null, offerForm:false, offer:null },
+    eui: { last:null }
+  };
+}
+let S = fresh();
+let scene = 0;
+
+function app(id) { return S.apps.find(a => a.id === id); }
+function first() { return S.student.name.trim().split(' ')[0] || 'Neba'; }
+function isMinor() {
+  const [y, m, d] = (S.student.dob || '2010-01-01').split('-').map(Number);
+  let age = 2026 - y; if (m > 12 || (m === 12 && d > 10)) age--; return age < 18;
+}
+function progName(a, lang) { const p = school(a.school).progs[a.prog]; return lang ? p[lang] : L(p); }
+function pill(st) { return `<span class="pill p-${ST[st].c}">${L(ST[st])}</span>`; }
+function crest(sc, size) { size = size || 42; return `<div class="crest" style="background:${sc.color};width:${size}px;height:${size}px;font-size:${Math.round(size/3)}px">${sc.init}</div>`; }
+
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 4500);
+}
+function banner(to, kind, en, fr, fill) {
+  if (S.silent) return;
+  const id = Date.now() + Math.random();
+  S.banner = { to, kind, en, fr, fill, id };
+  setTimeout(() => { if (S.banner && S.banner.id === id) { S.banner = null; const el = document.getElementById('bn'); if (el) el.remove(); } }, 6500);
+}
+function log(a, st, by, at, note) {
+  a.hist.push({ s: st, by, at, note: note || null });
+  if (st) a.status = st;
+  if (at > S.now) S.now = at;
+}
+/* ============ PART 2: story actions, scenes, narration ============ */
+const SAY = {
+  received: (sn, id) => [`KRESTA: ${sn} received your application ${id}.`, `KRESTA : ${sn} a reçu votre candidature ${id}.`],
+  fee: (sn) => [`KRESTA: ${sn} marked your application fee as received.`, `KRESTA : ${sn} a indiqué avoir reçu vos frais de dossier.`],
+  docs: (sn) => [`KRESTA: ${sn} needs one more document from you. Open KRESTA to see which one.`, `KRESTA : ${sn} a besoin d’un document de plus. Ouvrez KRESTA pour voir lequel.`],
+  invite: (sn) => [`KRESTA: ${sn} invites you to its entrance exam on ${fmt(T.exam,'dowt','en')}. Confirm in one tap.`, `KRESTA : ${sn} vous invite à son concours d’entrée le ${fmt(T.exam,'dowt','fr')}. Confirmez d’un geste.`],
+  offer: (sn, d) => [`KRESTA: Good news! ${sn} has made you an offer. Reply before ${fmt(d,'d','en')}.`, `KRESTA : Bonne nouvelle ! ${sn} vous fait une offre. Répondez avant le ${fmt(d,'d','fr')}.`],
+  decline: (sn) => [`KRESTA: ${sn} has answered your application. Open KRESTA to see it.`, `KRESTA : ${sn} a répondu à votre candidature. Ouvrez KRESTA pour la voir.`]
+};
+
+function confirmId() {
+  S.student.idStatus = 'verified'; if (T.verify > S.now) S.now = T.verify;
+  banner('neba','SMS','KRESTA: Bright Future College confirmed you are its student. Your ID is now School-verified ✓','KRESTA : Bright Future College a confirmé que vous êtes son élève. Votre identifiant est maintenant « Vérifié par l’école » ✓');
+}
+function submitApp(sid, prog, phone, report, at) {
+  const sc = school(sid), minor = isMinor(); at = at || T.submit;
+  const a = { id: sc.appNo, school: sid, prog: prog || 0, phone: phone !== false, report: report !== false, status:'NS', hist:[],
+    approval: minor ? 'pending' : null, fee: { amount: sc.appFee, status: sc.appFee ? 'due' : 'none' }, invite:null, offer:null, docs:null };
+  S.apps.push(a);
+  if (minor) log(a, 'NS', 'you', at, {en:'Application ready. Approval link sent to your father by WhatsApp.', fr:'Candidature prête. Lien d’approbation envoyé à votre père par WhatsApp.'});
+  else { log(a, 'NS', 'you', at); log(a, 'SUB', 'you', at); }
+  return a;
+}
+function fatherDecide(id, ok, at) {
+  const a = app(id), sn = school(a.school).name; at = at || T.approve;
+  a.approval = ok ? 'approved' : 'declined'; a.approvedAt = at;
+  if (ok) {
+    log(a, 'SUB', 'father', at, {en:'Approved by your father. Sent to the school.', fr:'Approuvée par votre père. Envoyée à l’école.'});
+    banner('neba','WhatsApp',`KRESTA: Your father approved your application to ${sn}. It has been sent to the school.`,`KRESTA : Votre père a approuvé votre candidature à ${sn}. Elle a été envoyée à l’école.`);
+  } else {
+    log(a, null, 'father', at, {en:'Your father declined this application. Talk with him, then you can try again.', fr:'Votre père a refusé cette candidature. Parlez-en avec lui, puis réessayez.'});
+    banner('neba','WhatsApp','KRESTA: Your father did not approve this application.','KRESTA : Votre père n’a pas approuvé cette candidature.');
+  }
+}
+function uploadReceipt(id, at) {
+  const a = app(id); a.fee.status = 'uploaded'; a.fee.file = a.school === 'hcc' ? 'momo_receipt_hilltop.jpg' : 'momo_receipt.jpg';
+  log(a, null, 'you', at || T.receipt, {en:'Fee receipt uploaded (shared with this school only).', fr:'Reçu de paiement téléversé (partagé avec cette école uniquement).'});
+}
+function defaultCond(a) {
+  return { en:`Admission to ${progName(a,'en')}. Pay the first-term fees directly to the school before 8 Jan 2027 and bring your original birth certificate on the first day.`,
+           fr:`Admission en ${progName(a,'fr')}. Payer les frais du premier trimestre directement à l’école avant le 8 janv. 2027 et apporter l’original de l’acte de naissance le premier jour.` };
+}
+function makeOffer(id, ch, condText) {
+  const a = app(id), sn = school(a.school).name, at = ch === 'email' ? T.email : T.offer;
+  a.offer = { cond: condText ? {en:condText, fr:condText} : defaultCond(a), replyBy: T.replyBy, meeting: T.meeting };
+  log(a, 'OFFER', ch, at, {en:`Offer made. Reply before ${fmt(T.replyBy,'d','en')}.`, fr:`Offre faite. Répondre avant le ${fmt(T.replyBy,'d','fr')}.`});
+  const m = SAY.offer(sn, T.replyBy); banner('neba','SMS', m[0], m[1]);
+}
+function schoolAct(id, kind, ch) {
+  const a = app(id), sc = school(a.school), sn = sc.name;
+  const at = ch === 'email' ? T.email : ({received:T.received, fee:T.fee, docs:T.docs, invite:T.invite, decline:T.decline})[kind];
+  let m;
+  if (kind === 'received') { log(a, 'REC', ch, at); m = SAY.received(sn, a.id); banner('neba','WhatsApp', m[0], m[1]); }
+  else if (kind === 'fee') { a.fee.status = 'received'; log(a, null, ch, at, {en:'Fee marked as received by the school.', fr:'Frais marqués comme reçus par l’école.'}); m = SAY.fee(sn); banner('neba','WhatsApp', m[0], m[1]); }
+  else if (kind === 'docs') { a.docs = {en:'Please upload a copy of your birth certificate.', fr:'Merci de téléverser une copie de votre acte de naissance.'}; log(a, 'DOCS', ch, at, a.docs); m = SAY.docs(sn); banner('neba','SMS', m[0], m[1]); }
+  else if (kind === 'invite') {
+    a.invite = { at: T.exam, place: {en:`${sn} campus, ${sc.town}`, fr:`Campus de ${sn}, ${sc.town}`}, reply: null };
+    log(a, 'INV', ch, at, {en:`Invited to the entrance exam on ${fmt(T.exam,'dowt','en')}.`, fr:`Invité au concours d’entrée le ${fmt(T.exam,'dowt','fr')}.`});
+    m = SAY.invite(sn); banner('neba','SMS', m[0], m[1]);
+  }
+  else if (kind === 'offer') makeOffer(id, ch);
+  else if (kind === 'decline') { log(a, 'SDEC', ch, at); m = SAY.decline(sn); banner('neba','SMS', m[0], m[1]); }
+}
+function inviteReply(id, yes) {
+  const a = app(id); a.invite.reply = yes ? 'yes' : 'no';
+  log(a, null, 'you', T.confirm, yes ? {en:'You confirmed the entrance exam.', fr:'Vous avez confirmé le concours d’entrée.'} : {en:'You said you cannot attend the exam.', fr:'Vous avez indiqué ne pas pouvoir venir au concours.'});
+}
+function uploadDocs(id) { const a = app(id); a.docs = null; log(a, 'REV', 'you', T.docsUp, {en:'Birth certificate uploaded.', fr:'Acte de naissance téléversé.'}); }
+function offerReply(id, yes) { log(app(id), yes ? 'ACC' : 'DECL', 'you', T.accept); }
+function noResponse(id) { log(app(id), 'NORESP', 'kresta', T.noresp, {en:'The reply deadline passed without an answer. The school may reopen the offer.', fr:'La date limite est passée sans réponse. L’école peut rouvrir l’offre.'}); }
+function reopenOffer(id) {
+  const a = app(id), sn = school(a.school).name; a.offer.replyBy = T.newReply;
+  log(a, 'OFFER', 'dash', T.reopen, {en:`The school reopened the offer. New reply deadline: ${fmt(T.newReply,'d','en')}.`, fr:`L’école a rouvert l’offre. Nouvelle date limite : ${fmt(T.newReply,'d','fr')}.`});
+  const m = SAY.offer(sn, T.newReply); banner('neba','SMS', m[0], m[1]);
+}
+function withdraw(id) { log(app(id), 'WD', 'you', S.now); }
+function ensureHilltop() {
+  if (app('HC-1187')) return;
+  const was = S.silent; S.silent = true;
+  const a = submitApp('hcc', 0, true, true, T.hsub); fatherDecide(a.id, true, T.happ); uploadReceipt(a.id, T.hreceipt);
+  S.silent = was;
+}
+function setTab(t) { Object.assign(S.ui, { tab:t, school:null, schol:null, app:null, apply:null }); }
+
+/* ---- UI actions (called from onclick) ---- */
+const A = {
+  next() { if (scene < SC.length - 1) go(scene + 1); },
+  prev() { if (scene > 0) go(scene - 1); },
+  go(n) { go(n); },
+  restart() { go(0); },
+  lang(l) { P.lang = l; lsSet('kresta_demo_lang', l); render(); },
+  low() { P.low = !P.low; render(); toast(P.low ? tr('Low-data mode ON: photos and banners are hidden so pages load fast on 3G.','Mode éco données ACTIVÉ : photos et bannières masquées pour un chargement rapide en 3G.') : tr('Low-data mode OFF','Mode éco données DÉSACTIVÉ')); },
+  refs() { P.refs = !P.refs; render(); },
+  showMe() { SC[scene].complete(); render(); },
+
+  f(k, v) { S.student[k] = v; },
+  fr(k, v) { S.student[k] = v; render(); },
+  sendCode() { S.ui.screen = 'su-otp'; S.ui.otp = ''; banner('neba','SMS','KRESTA: your code is 739 205. Never share it with anyone.','KRESTA : votre code est 739 205. Ne le partagez avec personne.', true); render(); },
+  suBack() { S.ui.screen = S.ui.screen === 'su-details' ? 'su-otp' : 'su-phone'; render(); },
+  fillCode() { S.ui.otp = '739205'; S.banner = null; render(); },
+  otp(v) { S.ui.otp = v.replace(/\D/g, '').slice(0, 6); const b = document.getElementById('otpbtn'); if (b) b.disabled = S.ui.otp.length < 6; },
+  verifyCode() { S.ui.screen = 'su-details'; S.banner = null; render(); },
+  createId() {
+    const s = S.student;
+    if (!s.name.trim()) { toast(tr('Please enter your name.','Veuillez saisir votre nom.')); return; }
+    if (isMinor() && (!s.parentName.trim() || !s.parentPhone.trim())) { toast(tr('Students under 18 must add a parent or guardian.','Les élèves de moins de 18 ans doivent ajouter un parent ou tuteur.')); return; }
+    const sc = school(s.school);
+    s.created = true; s.idStatus = sc && sc.verified ? 'pending' : 'self'; S.now = T.signup;
+    Object.assign(S.ui, { screen:'app' }); setTab('id');
+    banner('neba','SMS',`KRESTA: Welcome ${first()}! Your KRESTA ID is KR-482910.`,`KRESTA : Bienvenue ${first()} ! Votre identifiant KRESTA est KR-482910.`);
+    render();
+  },
+  confirmId() { confirmId(); render(); },
+  rejectId() { S.student.idStatus = 'rejected'; banner('neba','SMS','KRESTA: Bright Future College could not confirm you: “Class does not match our register.” Please correct and resend.','KRESTA : Bright Future College n’a pas pu vous confirmer : « La classe ne correspond pas à notre registre. » Corrigez et renvoyez.'); render(); },
+  resendId() { S.student.idStatus = 'pending'; render(); },
+
+  tab(t) { setTab(t); render(); },
+  school(id) { Object.assign(S.ui, { tab:'schools', school:id, apply:null }); render(); },
+  schol(id) { Object.assign(S.ui, { tab:'schol', schol:id }); render(); },
+  openApp(id) { Object.assign(S.ui, { tab:'track', app:id, school:null, apply:null, schol:null }); render(); },
+  back() {
+    const u = S.ui;
+    if (u.apply) { if (u.apply.step > 0 && u.apply.step < 3) u.apply.step--; else u.apply = null; }
+    else if (u.school) u.school = null; else if (u.schol) u.schol = null; else if (u.app) u.app = null;
+    render();
+  },
+  q(v) { S.ui.q = v; const el = document.getElementById('schlist'); if (el) el.innerHTML = schoolCards(); },
+  chip(c) { const i = S.ui.chips.indexOf(c); if (i >= 0) S.ui.chips.splice(i, 1); else S.ui.chips.push(c); render(); },
+  feed(f) { S.ui.feed = f; render(); },
+  share() { toast(tr('Link copied — ready to share on WhatsApp. It opens without logging in.','Lien copié — prêt à partager sur WhatsApp. Il s’ouvre sans connexion.')); },
+  report() { toast(tr('Thanks! A KRESTA moderator will check this and tell you when it is closed.','Merci ! Un modérateur KRESTA va vérifier et vous informera de la clôture.')); },
+  claim() { toast(tr('To claim this page, the school sends a stamped letter from the head and its ministry authorization number. A KRESTA verifier checks them and calls the school’s official number.','Pour revendiquer cette page, l’école envoie une lettre cachetée du chef d’établissement et son numéro d’autorisation ministérielle. Un vérificateur KRESTA les contrôle et appelle le numéro officiel de l’école.')); },
+  official() { toast(tr('This opens the provider’s own website. KRESTA never takes your scholarship application or your money.','Ceci ouvre le site du fournisseur. KRESTA ne prend jamais votre candidature à la bourse ni votre argent.')); },
+  qr() { toast(tr('A school or partner scans this QR code to check that the ID is real and see its label.','Une école ou un partenaire scanne ce code QR pour vérifier l’identifiant et voir son label.')); },
+  myData() { toast(tr('You or your parent can view, correct or delete your data at any time. Deleted data is hidden at once and can be restored for 30 days.','Vous ou votre parent pouvez consulter, corriger ou supprimer vos données à tout moment. Les données supprimées sont masquées aussitôt et récupérables pendant 30 jours.')); },
+
+  apply(id) {
+    const ex = S.apps.find(a => a.school === id && a.status !== 'WD');
+    if (ex) { toast(tr('You already applied to this school.','Vous avez déjà postulé à cette école.')); A.openApp(ex.id); return; }
+    S.ui.apply = { school:id, step:0, prog:0, phone:true, report:true }; render();
+  },
+  ap(k, v) { S.ui.apply[k] = v; },
+  apNext() { S.ui.apply.step++; render(); },
+  submit() { const ap = S.ui.apply; const a = submitApp(ap.school, ap.prog, ap.phone, ap.report); ap.step = 3; ap.id = a.id; render(); },
+
+  fopen(id) { S.fui.page = id; render(); },
+  fclose() { S.fui.page = null; render(); },
+  fdecide(id, ok) { fatherDecide(id, ok); S.fui.page = null; render(); },
+
+  pick(id) { S.ui.picked[id] = true; render(); },
+  upload(id) { uploadReceipt(id); render(); },
+  docsUp(id) { uploadDocs(id); render(); },
+  inv(id, yes) { inviteReply(id, yes); render(); },
+  offerReply(id, yes) { offerReply(id, yes); render(); },
+  noResp(id) { noResponse(id); render(); },
+  wd(id) { if (S.ui.wdArm !== id) { S.ui.wdArm = id; render(); return; } withdraw(id); S.ui.wdArm = null; render(); },
+  sugOff() { S.ui.suggestOff = true; render(); },
+
+  stab(t) { S.sui.tab = t; render(); },
+  ssel(id) { S.sui.sel = id; S.sui.offerForm = false; render(); },
+  sdo(id, kind) { schoolAct(id, kind, 'dash'); render(); },
+  offerForm(id) { S.sui.offerForm = true; S.sui.offer = { text: L(defaultCond(app(id))), edited:false }; render(); },
+  ocond(v) { S.sui.offer.text = v; S.sui.offer.edited = true; },
+  sendOffer(id) { makeOffer(id, 'dash', S.sui.offer && S.sui.offer.edited ? S.sui.offer.text : null); S.sui.offerForm = false; render(); },
+  cancelOffer() { S.sui.offerForm = false; render(); },
+  reopen(id) { reopenOffer(id); render(); },
+
+  mail(kind) { schoolAct('HC-1187', kind, 'email'); S.eui.last = kind; render(); }
+};
+
+/* ---- Scenes ---- */
+const SC = [
+  { k:'intro', frames:['intro'], title:{en:'Welcome',fr:'Bienvenue'} },
+  { k:'signup', frames:['neba'], title:{en:'Neba creates his KRESTA ID',fr:'Neba crée son identifiant'},
+    enter() { S.ui.screen = 'su-phone'; },
+    complete() { S.student.created = true; S.student.idStatus = 'pending'; S.now = T.signup; S.ui.screen = 'app'; setTab('id'); },
+    done: () => S.student.created,
+    refs:'UC-01 · ID-01 – ID-06 · ID-13 · BR-03 · BR-04 · NFR-10' },
+  { k:'confirm', frames:['school','neba'], title:{en:'His school confirms him',fr:'Son école le confirme'},
+    enter() { S.sui.tab = 'ids'; setTab('id'); },
+    complete() { if (S.student.idStatus !== 'verified') confirmId(); },
+    done: () => S.student.idStatus === 'verified',
+    refs:'UC-02 · ID-06 – ID-08 · BR-15' },
+  { k:'discover', frames:['neba'], title:{en:'Finding a school',fr:'Trouver une école'},
+    enter() { setTab('schools'); }, complete() { setTab('schools'); S.ui.school = 'bfc'; }, done: null,
+    refs:'UC-04 · DS-01 – DS-03 · DS-06 – DS-10 · BR-05 · BR-06 / BR-17 · NFR-01 · NFR-02 · NFR-04' },
+  { k:'schol', frames:['neba'], title:{en:'Scholarships',fr:'Bourses'},
+    enter() { setTab('schol'); }, complete() { setTab('schol'); S.ui.schol = 's1'; }, done: null,
+    refs:'UC-09 · UC-10 · SC-01 – SC-06 · FD-01 · FD-02 · FD-04 · BR-12 · BR-14' },
+  { k:'apply', frames:['neba'], title:{en:'Applying',fr:'Postuler'},
+    enter() { setTab('schools'); S.ui.school = 'bfc'; },
+    complete() { if (!app('BF-2031')) submitApp('bfc', 0, true, true); setTab('track'); },
+    done: () => !!app('BF-2031'),
+    refs:'UC-05 · AP-01 – AP-04 · AP-06 · BR-01 · BR-02 · BR-07 (purpose-bound sharing)' },
+  { k:'parent', frames:['father','neba'], title:{en:'Father approves on WhatsApp',fr:'Le père approuve sur WhatsApp'},
+    enter() { S.fui.page = null; setTab('track'); },
+    complete() { const a = app('BF-2031'); if (a.approval === 'pending') fatherDecide(a.id, true); S.fui.page = null; },
+    done: () => { const a = app('BF-2031'); return !!a && a.approval === 'approved'; },
+    refs:'UC-06 · AP-05 · SE-02 · V-03 (minimal approval evidence + confirmation receipt) · EI-02 · NFR-09' },
+  { k:'receipt', frames:['neba'], title:{en:'Paying the school directly',fr:'Payer directement l’école'},
+    enter() { setTab('track'); },
+    complete() { const a = app('BF-2031'); if (a.fee.status === 'due') uploadReceipt(a.id); S.ui.tab = 'track'; S.ui.app = a.id; },
+    done: () => app('BF-2031').fee.status !== 'due',
+    refs:'UC-17 · AP-10 · BR-08 · BR-11 · R-03 (JPEG / PNG / PDF, readable compression)' },
+  { k:'review', frames:['school','neba'], title:{en:'The school answers',fr:'L’école répond'},
+    enter() { S.sui.tab = 'apps'; S.sui.sel = 'BF-2031'; setTab('track'); S.ui.app = 'BF-2031'; },
+    complete() {
+      const a = app('BF-2031');
+      if (a.status === 'SUB') schoolAct(a.id, 'received', 'dash');
+      if (a.fee.status === 'uploaded') schoolAct(a.id, 'fee', 'dash');
+      if (a.status !== 'INV') schoolAct(a.id, 'invite', 'dash');
+      if (!a.invite.reply) inviteReply(a.id, true);
+    },
+    done: () => { const a = app('BF-2031'); return !!(a.invite && a.invite.reply === 'yes'); },
+    refs:'UC-07 · UC-18 · AP-07 · AP-08 · AP-12 · TR-01 – TR-04 · TR-13 · TR-15 · BR-07' },
+  { k:'email', frames:['email','neba'], title:{en:'A school that uses email only',fr:'Une école qui n’utilise que l’e-mail'},
+    enter() { ensureHilltop(); S.eui.last = null; setTab('track'); S.ui.app = 'HC-1187'; },
+    complete() { ensureHilltop(); const a = app('HC-1187'); if (a.status === 'SUB') { schoolAct(a.id, 'received', 'email'); S.eui.last = 'received'; } },
+    done: () => { const a = app('HC-1187'); return !!a && a.status !== 'SUB'; },
+    refs:'AP-09 · EI-03 · UC-07 · UC-18' },
+  { k:'offer', frames:['school','neba'], title:{en:'The offer',fr:'L’offre'},
+    enter() { S.sui.tab = 'apps'; S.sui.sel = 'BF-2031'; S.sui.offerForm = false; setTab('track'); S.ui.app = 'BF-2031'; },
+    complete() {
+      const a = app('BF-2031');
+      if (a.status === 'NORESP') reopenOffer(a.id);
+      if (a.status !== 'OFFER' && a.status !== 'ACC') makeOffer(a.id, 'dash');
+      if (a.status === 'OFFER') offerReply(a.id, true);
+      S.sui.offerForm = false;
+    },
+    done: () => app('BF-2031').status === 'ACC',
+    refs:'UC-08 · TR-07 – TR-09 · Q2 (No response only after the reply deadline) · BR-10' },
+  { k:'wrap', frames:['wrap'], title:{en:'What KRESTA changes',fr:'Ce que KRESTA change'},
+    refs:'Phases: SRS §2.7 + Addendum v1.1 (R-02, R-05, R-07)' }
+];
+
+function go(n) {
+  scene = n; S = fresh(); S.silent = true;
+  for (let i = 0; i < n; i++) { const sc = SC[i]; if (sc.enter) sc.enter(); if (sc.complete) sc.complete(); }
+  if (SC[n].enter) SC[n].enter();
+  S.silent = false; S.banner = null;
+  try { history.replaceState(null, '', '#' + n); } catch (e) {}
+  render(); window.scrollTo(0, 0);
+}
+
+/* ---- Narration (plain language, for non-technical audiences) ---- */
+const NARR = {
+  intro: { title:{en:'Welcome to the KRESTA prototype',fr:'Bienvenue dans le prototype KRESTA'},
+    body:{en:'This is a clickable story showing how KRESTA works for a student, his father and two schools. Everything is invented and nothing is sent — feel free to tap around.',fr:'Voici une histoire cliquable qui montre comment KRESTA fonctionne pour un élève, son père et deux écoles. Tout est fictif et rien n’est envoyé — n’hésitez pas à toucher partout.'},
+    try:{en:['Press Next (or the → key) to move through the story.','Tap inside the screens to try each step yourself.','Or press “Do it for me” and the step happens on its own.','Switch between English and French at any time (top bar).'],
+         fr:['Appuyez sur Suivant (ou la touche →) pour avancer dans l’histoire.','Touchez les écrans pour essayer chaque étape vous-même.','Ou appuyez sur « Le faire pour moi » et l’étape se fait toute seule.','Passez de l’anglais au français à tout moment (barre du haut).']} },
+  signup: { title:{en:'1. Neba creates his KRESTA ID',fr:'1. Neba crée son identifiant KRESTA'},
+    body:{en:'Neba signs up with his phone number. KRESTA sends a one-time code by SMS, then asks only for what it needs: name, date of birth, school, class, exam track (GCE or BAC) and language. Because Neba is 16, a parent’s contact is required. He gets a short ID — KR-482910 — with a QR code.',
+          fr:'Neba s’inscrit avec son numéro de téléphone. KRESTA envoie un code unique par SMS, puis ne demande que l’essentiel : nom, date de naissance, école, classe, filière d’examen (GCE ou BAC) et langue. Comme Neba a 16 ans, le contact d’un parent est obligatoire. Il reçoit un identifiant court — KR-482910 — avec un code QR.'},
+    try:{en:['Tap “Send me a code”, then tap the SMS that appears to fill in the code.','Check the details and tap “Create my KRESTA ID”.'],fr:['Touchez « Recevoir un code », puis touchez le SMS qui apparaît pour remplir le code.','Vérifiez les informations et touchez « Créer mon identifiant KRESTA ».']} },
+  confirm: { title:{en:'2. His school confirms he is a real student',fr:'2. Son école confirme qu’il est bien élève'},
+    body:{en:'Neba’s ID starts as “Self-declared”. Because Bright Future College is verified on KRESTA, its admin, Mrs. Fon, receives his request and confirms that he attends the school. His ID becomes “School-verified” — a label schools and partners can trust. If his school were not on KRESTA yet, he could still use his ID straight away.',
+          fr:'L’identifiant de Neba commence comme « Déclaré par l’élève ». Comme Bright Future College est vérifié sur KRESTA, son administratrice, Mme Fon, reçoit la demande et confirme que Neba fréquente l’école. Son identifiant devient « Vérifié par l’école » — un label fiable pour les écoles et les partenaires. Si son école n’était pas encore sur KRESTA, il pourrait quand même utiliser son identifiant tout de suite.'},
+    try:{en:['On the school dashboard, tap “Confirm” next to Neba Tanyi.','Watch Neba’s ID change on his phone.'],fr:['Sur le tableau de bord de l’école, touchez « Confirmer » à côté de Neba Tanyi.','Regardez l’identifiant changer sur le téléphone de Neba.']} },
+  discover: { title:{en:'3. Finding the right school',fr:'3. Trouver la bonne école'},
+    body:{en:'Anyone can search the directory — no login needed — and share a school’s page on WhatsApp. Results are sorted by distance, never by payment. Every school shows its status honestly: verified schools can receive applications; a school that has claimed its page waits for KRESTA’s visit; a school not yet on KRESTA shows only basic public facts.',
+          fr:'Tout le monde peut chercher dans l’annuaire — sans compte — et partager la page d’une école sur WhatsApp. Les résultats sont triés par distance, jamais selon un paiement. Chaque école affiche honnêtement son statut : les écoles vérifiées reçoivent des candidatures ; une école qui a revendiqué sa page attend la visite de KRESTA ; une école pas encore sur KRESTA n’affiche que des informations publiques de base.'},
+    try:{en:['Open Bright Future College, then Collège Espoir — compare what you see.','Try the filters, or switch on “Low-data” in the top bar.'],fr:['Ouvrez Bright Future College, puis Collège Espoir — comparez ce que vous voyez.','Essayez les filtres, ou activez « Éco données » dans la barre du haut.']} },
+  schol: { title:{en:'4. Scholarships he can trust',fr:'4. Des bourses fiables'},
+    body:{en:'KRESTA lists scholarships in Cameroon and abroad. Each one is checked against the provider’s official source before it goes live, shows when it was last verified, and links to the official page. Listings that ask students to pay to apply are refused.',
+          fr:'KRESTA répertorie des bourses au Cameroun et à l’étranger. Chacune est vérifiée auprès de la source officielle du fournisseur avant publication, indique sa date de dernière vérification et renvoie vers la page officielle. Les annonces qui demandent de payer pour postuler sont refusées.'},
+    try:{en:['Open a scholarship and read “How we verified this”.','Notice the Open / Closing soon / Closed labels.'],fr:['Ouvrez une bourse et lisez « Comment nous l’avons vérifiée ».','Remarquez les labels Ouverte / Bientôt close / Close.']} },
+  apply: { title:{en:'5. Applying in a few taps',fr:'5. Postuler en quelques gestes'},
+    body:{en:'Before starting, Neba sees the deadline, the requirements and the application fee. His form is already filled from his KRESTA ID: he only picks the programme and chooses what the school may see. Students never pay KRESTA — any school fee is paid directly to the school.',
+          fr:'Avant de commencer, Neba voit la date limite, les pièces demandées et les frais de dossier. Son formulaire est déjà rempli à partir de son identifiant KRESTA : il choisit seulement la filière et ce que l’école pourra voir. Les élèves ne paient jamais KRESTA — les frais éventuels sont payés directement à l’école.'},
+    try:{en:['On Bright Future College, tap “Apply” and follow the 3 short steps.','Untick “Phone number” — Neba decides what each school sees.'],fr:['Sur Bright Future College, touchez « Postuler » et suivez les 3 courtes étapes.','Décochez « Numéro de téléphone » — Neba décide de ce que chaque école voit.']} },
+  parent: { title:{en:'6. His father approves — on WhatsApp, no account',fr:'6. Son père approuve — sur WhatsApp, sans compte'},
+    body:{en:'Because Neba is under 18, his application waits for a parent. His father receives a WhatsApp message with a secure, single-use link. He reads a short summary, taps Approve, and immediately gets a confirmation. If WhatsApp fails, the same link arrives by SMS.',
+          fr:'Comme Neba a moins de 18 ans, sa candidature attend l’accord d’un parent. Son père reçoit un message WhatsApp avec un lien sécurisé à usage unique. Il lit un court résumé, touche Approuver et reçoit aussitôt une confirmation. Si WhatsApp ne passe pas, le même lien arrive par SMS.'},
+    try:{en:['On the father’s phone, tap “Review the application”.','Tap “Approve” — then look at his confirmation and at Neba’s phone.'],fr:['Sur le téléphone du père, touchez « Voir la candidature ».','Touchez « Approuver » — puis regardez sa confirmation et le téléphone de Neba.']} },
+  receipt: { title:{en:'7. Paying the school directly',fr:'7. Payer directement l’école'},
+    body:{en:'KRESTA does not take school fees. Neba pays the 5,000 FCFA application fee straight to the school (for example by Mobile Money) and uploads a photo of the receipt. KRESTA shrinks the photo to save data while keeping it readable, and shares it only with that school.',
+          fr:'KRESTA n’encaisse pas les frais scolaires. Neba paie les 5 000 FCFA de frais de dossier directement à l’école (par exemple par Mobile Money) et téléverse une photo du reçu. KRESTA réduit la photo pour économiser les données tout en la gardant lisible, et ne la partage qu’avec cette école.'},
+    try:{en:['Tap the yellow task “Pay the … application fee”.','Choose the receipt photo, then upload it.'],fr:['Touchez la tâche jaune « Payer les … de frais de dossier ».','Choisissez la photo du reçu, puis téléversez-la.']} },
+  review: { title:{en:'8. The school answers — and Neba always knows',fr:'8. L’école répond — et Neba est toujours informé'},
+    body:{en:'Mrs. Fon sees only the applications sent to her school. She marks Neba’s application as received, checks her own Mobile Money records and marks the fee as received, then invites him to the entrance exam. Each step reaches Neba by SMS or WhatsApp, and he confirms the exam in one tap.',
+          fr:'Mme Fon ne voit que les candidatures envoyées à son école. Elle marque celle de Neba comme reçue, vérifie ses propres relevés Mobile Money et indique que les frais sont reçus, puis l’invite au concours d’entrée. Chaque étape arrive chez Neba par SMS ou WhatsApp, et il confirme le concours d’un seul geste.'},
+    try:{en:['On the dashboard: “Mark as received”, then “Fee received”, then “Invite to exam or interview”.','On Neba’s phone, tap “Confirm” under the exam invitation.'],fr:['Sur le tableau de bord : « Marquer comme reçue », puis « Frais reçus », puis « Inviter à un examen ou entretien ».','Sur le téléphone de Neba, touchez « Confirmer » sous l’invitation.']} },
+  email: { title:{en:'9. Schools without a dashboard can still answer',fr:'9. Les écoles sans tableau de bord peuvent aussi répondre'},
+    body:{en:'Not every school has a computer room. Neba also applied to Hilltop Comprehensive College, which works by email only. Each new application arrives as an email with simple buttons. One click updates KRESTA — no password, no app. The buttons only work for the school’s registered address and expire after a while.',
+          fr:'Toutes les écoles n’ont pas de salle informatique. Neba a aussi postulé à Hilltop Comprehensive College, qui fonctionne uniquement par e-mail. Chaque nouvelle candidature arrive par e-mail avec des boutons simples. Un clic met KRESTA à jour — sans mot de passe, sans application. Les boutons ne fonctionnent que pour l’adresse enregistrée de l’école et expirent après un certain temps.'},
+    try:{en:['In the email, click a button — for example “Mark as received”.','Watch Neba’s application update on his phone.'],fr:['Dans l’e-mail, cliquez sur un bouton — par exemple « Marquer comme reçue ».','Regardez la candidature se mettre à jour sur le téléphone de Neba.']} },
+  offer: { title:{en:'10. The offer — and Neba decides',fr:'10. L’offre — et c’est Neba qui décide'},
+    body:{en:'After the exam, Bright Future College makes an offer with its conditions and a reply deadline. Neba accepts in the app. KRESTA may suggest withdrawing his other applications, but never does it for him. If he had not replied by the deadline, the offer would show “No response” — and the school could reopen it.',
+          fr:'Après le concours, Bright Future College fait une offre avec ses conditions et une date limite de réponse. Neba accepte dans l’application. KRESTA peut lui suggérer de retirer ses autres candidatures, mais ne le fait jamais à sa place. S’il n’avait pas répondu à temps, l’offre afficherait « Sans réponse » — et l’école pourrait la rouvrir.'},
+    try:{en:['On the dashboard, tap “Make an offer”, then “Send offer”.','On Neba’s phone, tap “Accept” — or first try “What if Neba doesn’t reply?”.'],fr:['Sur le tableau de bord, touchez « Faire une offre », puis « Envoyer l’offre ».','Sur le téléphone de Neba, touchez « Accepter » — ou essayez d’abord « Et si Neba ne répond pas ? ».']} },
+  wrap: { title:{en:'What KRESTA changes',fr:'Ce que KRESTA change'},
+    body:{en:'One ID, two schools, no trips, nothing paid to KRESTA — and Neba, his father and both schools always knew where things stood. This is the first release (Phase 1): one city and 3 to 5 pilot schools.',
+          fr:'Un identifiant, deux écoles, aucun déplacement, rien payé à KRESTA — et Neba, son père et les deux écoles savaient toujours où en était chaque dossier. Ceci est la première version (Phase 1) : une ville et 3 à 5 écoles pilotes.'},
+    try:{en:['Click any dot in the top bar to jump back to a step.','Press “Restart” to play the story again.'],fr:['Cliquez sur un point dans la barre du haut pour revenir à une étape.','Appuyez sur « Recommencer » pour rejouer l’histoire.']} }
+};
+/* ============ PART 3: rendering ============ */
+function render() {
+  const sc = SC[scene];
+  document.documentElement.lang = P.lang;
+  const keep = {}; document.querySelectorAll('[data-sk]').forEach(e => keep[e.dataset.sk] = e.scrollTop);
+  document.getElementById('app').innerHTML = topbar() +
+    `<div class="layout ${P.low ? 'lowdata' : ''}">${narr()}<div class="stage">${sc.frames.map(frame).join('')}</div></div>`;
+  document.querySelectorAll('[data-sk]').forEach(e => { if (keep[e.dataset.sk] != null) e.scrollTop = keep[e.dataset.sk]; });
+  document.querySelectorAll('.wa-body').forEach(e => e.scrollTop = e.scrollHeight);
+}
+
+function topbar() {
+  const sc = SC[scene], last = scene === SC.length - 1;
+  return `<div class="top">
+    <div class="logo"><div class="logo-mark">K</div><div>KRESTA<small>${tr('Interactive prototype','Prototype interactif')}</small></div></div>
+    <div class="steps"><div class="dots">${SC.map((s, i) => `<button class="dot ${i === scene ? 'on' : i < scene ? 'past' : ''}" title="${esc(L(s.title))}" onclick="A.go(${i})"></button>`).join('')}</div>
+      <div class="step-name">${esc(L(sc.title))}</div></div>
+    <div class="seg"><button class="${P.lang === 'en' ? 'on' : ''}" onclick="A.lang('en')">EN</button><button class="${P.lang === 'fr' ? 'on' : ''}" onclick="A.lang('fr')">FR</button></div>
+    <button class="tog ${P.low ? 'on' : ''}" onclick="A.low()">⚡ ${tr('Low-data','Éco données')}</button>
+    <div class="navg"><button class="tbtn" onclick="A.prev()" ${scene === 0 ? 'disabled' : ''}>← ${tr('Back','Retour')}</button>
+      <button class="tbtn primary" onclick="${last ? 'A.restart()' : 'A.next()'}">${last ? tr('Restart','Recommencer') : tr('Next','Suivant') + ' →'}</button></div>
+  </div>`;
+}
+
+function narr() {
+  const sc = SC[scene], n = NARR[sc.k];
+  const numbered = scene > 0 && scene < SC.length - 1;
+  let h = `<aside class="narr"><div class="kicker">${numbered ? tr('Step','Étape') + ' ' + scene + ' / ' + (SC.length - 2) : 'KRESTA'}</div>
+    <h1>${L(n.title)}</h1><p>${L(n.body)}</p>`;
+  if (n.try) h += `<div class="try"><b>${tr('Try it','À essayer')}</b><ul>${L(n.try).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  if (sc.done && sc.done()) h += `<div class="donebox">✓ ${tr('Done! Press Next to continue.','C’est fait ! Appuyez sur Suivant pour continuer.')}</div>`;
+  else if (sc.complete) h += `<button class="doit" onclick="A.showMe()">✨ ${sc.done === null ? tr('Show me','Montrez-moi') : tr('Do it for me','Le faire pour moi')}</button>`;
+  if (sc.refs) h += `<div class="refs"><label><input type="checkbox" ${P.refs ? 'checked' : ''} onchange="A.refs()"> ${tr('Show requirement references (project team)','Afficher les références des exigences (équipe projet)')}</label>${P.refs ? `<code>${sc.refs}</code>` : ''}</div>`;
+  h += `<div class="disc">${tr('Prototype — all people, schools, phone numbers and scholarships are invented. Nothing is sent.','Prototype — toutes les personnes, écoles, numéros et bourses sont fictifs. Rien n’est envoyé.')}</div></aside>`;
+  return h;
+}
+
+function frame(f) {
+  if (f === 'intro') return intro();
+  if (f === 'wrap') return wrapUp();
+  if (f === 'neba') return `<div class="fw"><div class="flabel">📱 ${tr('Neba’s phone','Le téléphone de Neba')}</div>${phone(nebaScreen(), 'neba')}</div>`;
+  if (f === 'father') return `<div class="fw"><div class="flabel">📱 ${tr('His father’s phone','Le téléphone de son père')}</div>${fatherPhone()}</div>`;
+  if (f === 'school') return `<div class="fw wide"><div class="flabel">💻 ${tr('Bright Future College — school dashboard (Mrs. Fon)','Bright Future College — tableau de bord (Mme Fon)')}</div>${schoolDash()}</div>`;
+  if (f === 'email') return `<div class="fw wide"><div class="flabel">📧 ${tr('Hilltop Comprehensive College — the school’s email inbox','Hilltop Comprehensive College — boîte e-mail de l’école')}</div>${emailBox()}</div>`;
+  return '';
+}
+
+function phone(inner, who) {
+  let bn = '';
+  if (S.banner && S.banner.to === who) {
+    const b = S.banner;
+    bn = `<div class="banner" id="bn" onclick="${b.fill ? 'A.fillCode()' : 'this.remove()'}"><div class="bt">${b.kind}${b.fill ? ' · ' + tr('tap to fill the code', 'touchez pour remplir le code') : ''}</div>${esc(P.lang === 'fr' ? b.fr : b.en)}</div>`;
+  }
+  return `<div class="phone"><div class="notch"></div><div class="screen">
+    <div class="sbar"><span>${hhmm(S.now)}</span><span class="net">${P.low ? '<b style="color:#b45309">ECO</b>' : ''}<span>3G</span><span>▂▄▆</span><span>82%</span></span></div>
+    ${bn}${inner}</div></div>`;
+}
+
+/* ---------- Neba's app ---------- */
+const ICON = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  schools:'<path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+  schol:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  track:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h4"/>'
+};
+function bnav() {
+  const n = needsAction().length;
+  const tabs = [['home', tr('Home','Accueil')], ['schools', tr('Schools','Écoles')], ['schol', tr('Scholarships','Bourses')], ['track', tr('Track','Suivi')], ['id', tr('My ID','Mon ID')]];
+  return `<div class="bnav">${tabs.map(([k, lab]) => `<button class="${S.ui.tab === k ? 'on' : ''}" onclick="A.tab('${k}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${lab}${k === 'track' && n ? `<span class="nb">${n}</span>` : ''}</button>`).join('')}</div>`;
+}
+function header(title, back) {
+  return `<div class="ph">${back ? `<button class="back" onclick="A.back()">‹</button>` : `<div class="logo-mark" style="width:28px;height:28px;font-size:13px;border-radius:8px">K</div>`}<h2>${esc(title)}</h2>${back ? '' : idPill()}</div>`;
+}
+function idPill() {
+  const st = S.student.idStatus;
+  return st === 'verified' ? `<span class="pill p-green">✓ ${tr('School-verified','Vérifié par l’école')}</span>` : `<span class="pill p-amber">${tr('Self-declared','Déclaré par l’élève')}</span>`;
+}
+
+function nebaScreen() {
+  const s = S.student, u = S.ui;
+  if (!s.created) {
+    const body = u.screen === 'su-otp' ? suOtp() : u.screen === 'su-details' ? suDetails() : suPhone();
+    return `<div class="scroll" data-sk="neba:${u.screen}">${body}</div>`;
+  }
+  let body, vk;
+  if (u.tab === 'schools') {
+    if (u.apply) { body = applyFlow(); vk = 'apply' + u.apply.step; }
+    else if (u.school) { body = schoolDetail(school(u.school)); vk = 'sch' + u.school; }
+    else { body = schoolsList(); vk = 'schools'; }
+  } else if (u.tab === 'schol') { body = u.schol ? scholDetail(SCHOLS.find(x => x.id === u.schol)) : scholList(); vk = 'schol' + (u.schol || ''); }
+  else if (u.tab === 'track') { body = u.app && app(u.app) ? trackDetail(app(u.app)) : trackList(); vk = 'track' + (u.app || ''); }
+  else if (u.tab === 'id') { body = myId(); vk = 'id'; }
+  else { body = home(); vk = 'home'; }
+  return `<div class="scroll" data-sk="neba:${vk}">${body}</div>${bnav()}`;
+}
+
+function suPhone() {
+  return `<div class="pad" style="padding-top:34px">
+    <div class="logo-mark" style="width:56px;height:56px;font-size:26px;border-radius:16px;margin-bottom:16px">K</div>
+    <h2 style="font-size:24px;margin:0 0 6px">${tr('Create your KRESTA ID','Créez votre identifiant KRESTA')}</h2>
+    <p class="muted" style="margin:0 0 22px;font-size:14px">${tr('One ID for every school in Cameroon. Free for students — always.','Un seul identifiant pour toutes les écoles du Cameroun. Gratuit pour les élèves — toujours.')}</p>
+    <div class="fld"><label>${tr('Your phone number','Votre numéro de téléphone')}</label><input type="tel" value="${esc(S.student.phone)}" oninput="A.f('phone',this.value)"></div>
+    <p class="small muted">${tr('We will send you a one-time code by SMS. No email needed.','Nous vous enverrons un code unique par SMS. Pas besoin d’e-mail.')}</p>
+    <button class="btn pri block" onclick="A.sendCode()">${tr('Send me a code','Recevoir un code')}</button>
+    <p class="small muted" style="margin-top:22px;text-align:center">${tr('Works on any phone with a browser — nothing to install.','Fonctionne sur tout téléphone avec un navigateur — rien à installer.')}</p></div>`;
+}
+function suOtp() {
+  return `<div class="ph"><button class="back" onclick="A.suBack()">‹</button><h2>${tr('Enter the code','Saisissez le code')}</h2></div><div class="pad">
+    <p style="font-size:14px">${tr('We sent a 6-digit code by SMS to','Nous avons envoyé un code à 6 chiffres par SMS au')} <b>${esc(S.student.phone)}</b>.</p>
+    <div class="fld"><input inputmode="numeric" maxlength="6" placeholder="• • • • • •" value="${esc(S.ui.otp)}" oninput="A.otp(this.value)" style="font-size:26px;letter-spacing:.4em;text-align:center;font-weight:800"></div>
+    <button class="btn pri block" id="otpbtn" onclick="A.verifyCode()" ${S.ui.otp.length < 6 ? 'disabled' : ''}>${tr('Verify','Vérifier')}</button>
+    <p class="small muted" style="text-align:center;margin-top:14px">${tr('Didn’t get it? Resend in 0:45','Pas reçu ? Renvoyer dans 0:45')}</p></div>`;
+}
+function suDetails() {
+  const s = S.student, minor = isMinor();
+  const radio = (k, opts) => `<div class="radio">${opts.map(([v, lab]) => `<label class="${s[k] === v ? 'on' : ''}"><input type="radio" name="${k}" ${s[k] === v ? 'checked' : ''} onchange="A.fr('${k}','${v}')">${lab}</label>`).join('')}</div>`;
+  const levels = ['Form 4', 'Form 5', 'Lower Sixth', 'Upper Sixth', 'Seconde', 'Première', 'Terminale'];
+  return `<div class="ph"><button class="back" onclick="A.suBack()">‹</button><h2>${tr('About you','Vous concernant')}</h2></div><div class="pad">
+    <div class="note n-blue" style="margin-top:0">🔒 ${tr('We only ask what schools need. No home address.','Nous ne demandons que ce dont les écoles ont besoin. Pas d’adresse.')}</div>
+    <div class="fld"><label>${tr('Full name','Nom complet')}</label><input value="${esc(s.name)}" oninput="A.f('name',this.value)"></div>
+    <div class="fld"><label>${tr('Date of birth','Date de naissance')}</label><input type="date" value="${s.dob}" onchange="A.fr('dob',this.value)"></div>
+    <div class="fld"><label>${tr('My school','Mon école')}</label><select onchange="A.f('school',this.value)">${SCHOOLS.map(x => `<option value="${x.id}" ${s.school === x.id ? 'selected' : ''}>${x.name} — ${x.town}</option>`).join('')}<option value="other">${tr('My school is not listed — type it','Mon école n’est pas listée — la saisir')}</option></select></div>
+    <div class="fld"><label>${tr('Class / level','Classe / niveau')}</label><select onchange="A.f('level',this.value)">${levels.map(l => `<option ${s.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="fld"><label>${tr('Exam track','Filière d’examen')}</label>${radio('track', [['GCE', 'GCE (English)'], ['BAC', 'BAC (Français)']])}</div>
+    <div class="fld"><label>${tr('Language for messages','Langue des messages')}</label>${radio('lang', [['en', 'English'], ['fr', 'Français']])}</div>
+    ${minor ? `<div class="h3">👪 ${tr('Because you are under 18','Comme vous avez moins de 18 ans')}</div>
+      <p class="small muted" style="margin-top:0">${tr('A parent or guardian approves your applications. They don’t need an account — just a phone.','Un parent ou tuteur approuve vos candidatures. Il n’a pas besoin de compte — juste d’un téléphone.')}</p>
+      <div class="fld"><label>${tr('Parent / guardian name','Nom du parent / tuteur')}</label><input value="${esc(s.parentName)}" oninput="A.f('parentName',this.value)"></div>
+      <div class="fld"><label>${tr('Parent / guardian phone (WhatsApp or SMS)','Téléphone du parent / tuteur (WhatsApp ou SMS)')}</label><input type="tel" value="${esc(s.parentPhone)}" oninput="A.f('parentPhone',this.value)"></div>` : ''}
+    <button class="btn pri block" onclick="A.createId()">${tr('Create my KRESTA ID','Créer mon identifiant KRESTA')}</button></div>`;
+}
+
+function needsAction() {
+  const out = [];
+  S.apps.forEach(a => {
+    const sn = school(a.school).name;
+    if (a.status === 'OFFER') out.push({ a, t: tr(`Reply to the offer from ${sn} before ${fmt(a.offer.replyBy)}`, `Répondre à l’offre de ${sn} avant le ${fmt(a.offer.replyBy)}`) });
+    if (a.status === 'INV' && !a.invite.reply) out.push({ a, t: tr(`Confirm the entrance exam at ${sn} — ${fmt(a.invite.at, 'dowt')}`, `Confirmer le concours de ${sn} — ${fmt(a.invite.at, 'dowt')}`) });
+    if (a.status === 'DOCS') out.push({ a, t: tr(`Upload the document requested by ${sn}`, `Téléverser le document demandé par ${sn}`) });
+    if (a.fee.status === 'due' && SENT.includes(a.status)) out.push({ a, t: tr(`Pay the ${money(a.fee.amount)} application fee to ${sn} and upload your receipt`, `Payer les ${money(a.fee.amount)} de frais de dossier à ${sn} et téléverser le reçu`) });
+  });
+  return out;
+}
+function actList() { return needsAction().map(n => `<div class="act" onclick="A.openApp('${n.a.id}')"><span>⚠️</span><span>${n.t}</span><span class="ar">›</span></div>`).join(''); }
+
+function home() {
+  const need = needsAction();
+  const lab = { all: tr('All','Tout'), schol: tr('Scholarships','Bourses'), event: tr('Events','Événements'), news: tr('News','Actualités') };
+  const tl = { schol: ['p-green', tr('Scholarship','Bourse')], event: ['p-blue', tr('Event','Événement')], news: ['p-purple', tr('KRESTA news','Actualité KRESTA')] };
+  const posts = FEED.filter(p => S.ui.feed === 'all' || p.type === S.ui.feed);
+  return header('KRESTA') + `<div class="pad">
+    <div style="font-size:21px;font-weight:900">${tr('Hello','Bonjour')} ${esc(first())} 👋</div>
+    <div class="muted small">${tr('Here is what’s new for you today.','Voici les nouveautés du jour.')}</div>
+    ${need.length ? `<div class="h3">${tr('Needs your action','À faire')}</div>${actList()}` : ''}
+    <div class="h3">${tr('News for you','Actualités pour vous')}</div>
+    <div class="chips" style="margin-bottom:10px">${Object.keys(lab).map(k => `<button class="chip ${S.ui.feed === k ? 'on' : ''}" onclick="A.feed('${k}')">${lab[k]}</button>`).join('')}</div>
+    ${posts.map(p => `<div class="card ${p.schol ? 'tapcard' : ''}" ${p.schol ? `onclick="A.schol('${p.schol}')"` : ''}>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="pill ${tl[p.type][0]}">${tl[p.type][1]}</span><span class="small muted">${fmt(p.date)}</span></div>
+      <div style="font-weight:700;font-size:13.5px">${L(p.title)}</div><div class="small muted" style="margin-top:4px">${tr('Posted by KRESTA','Publié par KRESTA')}</div></div>`).join('')}
+    <div class="note n-gray small">ℹ️ ${tr('In this first release only KRESTA posts here. Your application news never appears in the feed — it stays private in Track.','Dans cette première version, seul KRESTA publie ici. Les nouvelles de vos candidatures n’apparaissent jamais dans le fil — elles restent privées dans Suivi.')}</div></div>`;
+}
+
+function statusBadge(sc) {
+  if (sc.verified) return `<span class="pill p-green">✓ ${tr('Verified','Vérifiée')}</span>`;
+  if (sc.claimed) return `<span class="pill p-amber">${tr('Verification in progress','Vérification en cours')}</span>`;
+  return `<span class="pill p-gray">${tr('Not yet claimed','Pas encore revendiquée')}</span>`;
+}
+function langName(l) { return { en: tr('English','Anglophone'), fr: tr('French','Francophone'), bi: tr('Bilingual','Bilingue') }[l]; }
+function feeRange(sc) { if (!sc.tuition) return '—'; const [a, b] = sc.tuition; return (a === b ? money(a) : `${num(a)} – ${money(b)}`) + ' ' + tr('/ year','/ an'); }
+function schoolCards() {
+  const q = S.ui.q.trim().toLowerCase(), ch = S.ui.chips;
+  const list = SCHOOLS.filter(sc => {
+    if (q && !(sc.name.toLowerCase().includes(q) || sc.town.toLowerCase().includes(q) || sc.progs.some(p => (p.en + p.fr).toLowerCase().includes(q)))) return false;
+    if (ch.includes('accepting') && !sc.verified) return false;
+    if (ch.includes('boarding') && !sc.boarding) return false;
+    const langs = ch.filter(c => ['en', 'fr', 'bi'].includes(c));
+    if (langs.length && !langs.includes(sc.lang)) return false;
+    return true;
+  });
+  if (!list.length) return `<p class="muted small" style="text-align:center;margin-top:20px">${tr('No school matches these filters.','Aucune école ne correspond à ces filtres.')}</p>`;
+  return list.map(sc => `<div class="card tapcard" onclick="A.school('${sc.id}')">
+    <div class="row" style="align-items:flex-start;gap:10px">${crest(sc)}<div style="flex:1;min-width:0">
+      <div style="font-weight:800;font-size:14px">${sc.name}</div>
+      <div class="small muted">${sc.town} · ${sc.km} km · ${L(sc.type)}</div>
+      <div class="row wrap" style="margin-top:6px;gap:5px">${statusBadge(sc)}<span class="pill p-gray">${langName(sc.lang)}</span>${sc.boarding ? `<span class="pill p-gray">${tr('Boarding','Internat')}</span>` : ''}</div>
+      ${sc.claimed ? `<div class="small" style="margin-top:6px">💰 ${feeRange(sc)}</div>` : ''}
+    </div></div></div>`).join('');
+}
+function schoolsList() {
+  const chips = [['accepting', tr('Accepting applications','Accepte les candidatures')], ['boarding', tr('Boarding','Internat')], ['en', tr('English','Anglophone')], ['fr', tr('French','Francophone')], ['bi', tr('Bilingual','Bilingue')]];
+  return header(tr('Find a school','Trouver une école')) + `<div class="pad">
+    <input class="search" placeholder="${tr('Search a school, town or programme…','Chercher une école, une ville, une filière…')}" value="${esc(S.ui.q)}" oninput="A.q(this.value)">
+    <div class="chips" style="margin-bottom:8px">${chips.map(([k, l]) => `<button class="chip ${S.ui.chips.includes(k) ? 'on' : ''}" onclick="A.chip('${k}')">${l}</button>`).join('')}</div>
+    <div class="small muted" style="margin-bottom:10px">📍 ${tr('Sorted by distance from Buea — never by payment.','Triées par distance depuis Buea — jamais selon un paiement.')}</div>
+    <div class="ldnote note n-amber small">⚡ ${tr('Low-data mode: photos hidden · this page ≈ 40 KB instead of 180 KB.','Mode éco : photos masquées · cette page ≈ 40 Ko au lieu de 180 Ko.')}</div>
+    <div id="schlist">${schoolCards()}</div></div>`;
+}
+
+function schoolDetail(sc) {
+  const rows = [];
+  const R = (k, v) => rows.push(`<tr><td>${k}</td><td>${v}</td></tr>`);
+  R(tr('Location','Lieu'), `${sc.town}, ${L(sc.region)} · ${sc.km} km`);
+  R(tr('Level','Niveau'), L(sc.level));
+  R(tr('Programmes','Filières'), sc.progs.map(L).join('<br>'));
+  if (sc.claimed) {
+    R(tr('Type','Type'), L(sc.type)); R(tr('Language','Langue'), langName(sc.lang));
+    R(tr('Boarding','Internat'), sc.boarding ? tr('Yes','Oui') : tr('No','Non'));
+    R(tr('School fees','Frais de scolarité'), feeRange(sc));
+    R(tr('Application fee','Frais de dossier'), sc.appFee ? `<b>${money(sc.appFee)}</b> — ${tr('paid directly to the school','payés directement à l’école')}` : tr('None','Aucun'));
+    R(tr('What you need','Pièces à fournir'), L(sc.reqs).join('<br>'));
+    R(tr('Deadline','Date limite'), `<b>${fmt(sc.deadline)}</b>`);
+    R(tr('Contact','Contact'), sc.contact);
+  }
+  let status;
+  if (sc.verified) status = `<div class="row" style="gap:8px;margin:12px 0"><button class="btn pri" style="flex:1" onclick="A.apply('${sc.id}')">${tr('Apply','Postuler')}</button><button class="btn out" onclick="A.share()">↗ ${tr('Share','Partager')}</button></div>
+    <div class="note n-green">✓ ${tr('Verified by KRESTA: a KRESTA team visited the school and checked its ministry authorization.','Vérifiée par KRESTA : une équipe KRESTA a visité l’école et contrôlé son autorisation ministérielle.')}</div>`;
+  else if (sc.claimed) status = `<div class="note n-amber">⏳ ${tr(`This school has claimed its page. KRESTA visits every school before it can receive applications — visit planned on ${fmt(sc.visit)}.`, `Cette école a revendiqué sa page. KRESTA visite chaque école avant qu’elle puisse recevoir des candidatures — visite prévue le ${fmt(sc.visit)}.`)}</div><button class="btn out block" onclick="A.share()">↗ ${tr('Share','Partager')}</button>`;
+  else status = `<div class="note n-gray">${tr('Not yet claimed — this page shows public information only. Fees and deadlines appear once the school joins KRESTA.','Pas encore revendiquée — cette page n’affiche que des informations publiques. Les frais et dates limites apparaîtront quand l’école rejoindra KRESTA.')}</div><button class="btn out block" onclick="A.claim()">🏫 ${tr('Is this your school? Claim this page','C’est votre école ? Revendiquez cette page')}</button>`;
+  return header(sc.name, true) + `<div class="pad">
+    <div class="sbanner" style="background:linear-gradient(135deg,${sc.color},#0f172a)">${crest(sc, 48)}</div>
+    <div style="font-size:19px;font-weight:900">${sc.name}</div>
+    <div class="small muted">${sc.town} · ${L(sc.region)}</div>
+    <div class="row wrap" style="margin-top:8px;gap:6px">${statusBadge(sc)}${sc.updated ? `<span class="small muted">${tr('Updated','Mis à jour le')} ${fmt(sc.updated)}</span>` : ''}</div>
+    ${status}
+    <table class="facts">${rows.join('')}</table>
+    <button class="linkbtn" onclick="A.report()">⚑ ${tr('Report wrong information','Signaler une erreur')}</button></div>`;
+}
+
+function applyFlow() {
+  const ap = S.ui.apply, sc = school(ap.school), s = S.student, minor = isMinor();
+  const stepper = ap.step < 3 ? `<div class="small muted" style="margin-bottom:8px">${tr('Step','Étape')} ${ap.step + 1} / 3</div>` : '';
+  let h = header(tr('Apply','Postuler') + ' — ' + sc.name, true) + `<div class="pad">` + stepper;
+  const feeLine = sc.appFee ? `${money(sc.appFee)}` : tr('None','Aucun');
+  if (ap.step === 0) {
+    h += `<div style="font-size:17px;font-weight:900;margin-bottom:10px">${tr('Before you start','Avant de commencer')}</div>
+      <div class="card"><table class="facts">
+        <tr><td>📅 ${tr('Deadline','Date limite')}</td><td><b>${fmt(sc.deadline)}</b></td></tr>
+        <tr><td>📄 ${tr('What you need','Pièces')}</td><td>${L(sc.reqs).join('<br>')}</td></tr>
+        <tr><td>💰 ${tr('Application fee','Frais de dossier')}</td><td><b>${feeLine}</b></td></tr></table></div>
+      ${sc.appFee ? `<div class="note n-blue">${tr(`This fee is paid directly to ${sc.name} — not to KRESTA. Using KRESTA is always free for students.`, `Ces frais sont payés directement à ${sc.name} — pas à KRESTA. KRESTA est toujours gratuit pour les élèves.`)}</div>` : ''}
+      <button class="btn pri block" onclick="A.apNext()">${tr('Start my application','Commencer ma candidature')}</button>`;
+  } else if (ap.step === 1) {
+    h += `<div class="note n-green" style="margin-top:0">✓ ${tr('Filled in from your KRESTA ID — nothing to type again.','Rempli à partir de votre identifiant KRESTA — rien à ressaisir.')}</div>
+      <div class="card small"><b>${esc(s.name)}</b> · KR-482910<br>${tr('Born','Né le')} ${fmt(s.dob)} · ${school(s.school) ? school(s.school).name : ''} · ${esc(s.level)} · ${s.track}</div>
+      <div class="fld"><label>${tr('Programme','Filière')}</label><select onchange="A.ap('prog',+this.value)">${sc.progs.map((p, i) => `<option value="${i}" ${ap.prog === i ? 'selected' : ''}>${L(p)}</option>`).join('')}</select></div>
+      <div class="h3">${tr(`What will ${sc.name} see?`, `Que verra ${sc.name} ?`)}</div>
+      <label class="check"><input type="checkbox" checked disabled><span>${tr('Name, KRESTA ID and date of birth','Nom, identifiant KRESTA et date de naissance')} <span class="muted small">(${tr('required','obligatoire')})</span></span></label>
+      <label class="check"><input type="checkbox" checked disabled><span>${tr('Current school and class','École et classe actuelles')} <span class="muted small">(${tr('required','obligatoire')})</span></span></label>
+      <label class="check"><input type="checkbox" ${ap.phone ? 'checked' : ''} onchange="A.ap('phone',this.checked)"><span>${tr('Phone number','Numéro de téléphone')} (${esc(s.phone)})</span></label>
+      <label class="check"><input type="checkbox" ${ap.report ? 'checked' : ''} onchange="A.ap('report',this.checked)"><span>${tr('Report card photo','Photo du bulletin')}<br><span class="muted small">report_card_form5.jpg · 3.4 MB → 380 KB</span></span></label>
+      <p class="small muted">🔒 ${tr('Other schools never see this application.','Les autres écoles ne voient jamais cette candidature.')}</p>
+      <button class="btn pri block" onclick="A.apNext()">${tr('Continue','Continuer')}</button>`;
+  } else if (ap.step === 2) {
+    const shared = [tr('Name, KRESTA ID, date of birth','Nom, identifiant, date de naissance'), tr('School and class','École et classe')];
+    if (ap.phone) shared.push(tr('Phone number','Numéro de téléphone')); if (ap.report) shared.push(tr('Report card','Bulletin'));
+    h += `<div style="font-size:17px;font-weight:900;margin-bottom:10px">${tr('Check and send','Vérifier et envoyer')}</div>
+      <div class="card"><table class="facts">
+        <tr><td>${tr('School','École')}</td><td>${sc.name}</td></tr>
+        <tr><td>${tr('Programme','Filière')}</td><td>${L(sc.progs[ap.prog])}</td></tr>
+        <tr><td>${tr('Shared','Partagé')}</td><td>${shared.join('<br>')}</td></tr>
+        <tr><td>${tr('Fee','Frais')}</td><td>${feeLine}</td></tr></table></div>
+      ${minor ? `<div class="note n-amber">👪 ${tr(`Because you are under 18, your parent (${esc(s.parentName)}, ${mask(s.parentPhone)}) must approve before this is sent. We’ll send a WhatsApp link.`, `Comme vous avez moins de 18 ans, votre parent (${esc(s.parentName)}, ${mask(s.parentPhone)}) doit approuver avant l’envoi. Nous lui envoyons un lien WhatsApp.`)}</div>` : ''}
+      <button class="btn pri block" onclick="A.submit()">${minor ? tr('Send to my parent for approval','Envoyer à mon parent pour approbation') : tr('Submit application','Envoyer la candidature')}</button>`;
+  } else {
+    const a = app(ap.id);
+    h += `<div class="big-ok">✓</div><div style="text-align:center;font-size:19px;font-weight:900">${minor ? tr('Almost there!','Presque fini !') : tr('Application sent!','Candidature envoyée !')}</div>
+      <div style="text-align:center;margin:8px 0"><span class="pill p-gray" style="font-size:13px">${tr('Application no.','N° de candidature')} ${a.id}</span></div>
+      <p style="text-align:center;font-size:13.5px" class="muted">${minor ? tr(`We sent a WhatsApp link to your parent (${mask(s.parentPhone)}). As soon as they approve, it goes to ${sc.name}.`, `Nous avons envoyé un lien WhatsApp à votre parent (${mask(s.parentPhone)}). Dès son accord, la candidature part chez ${sc.name}.`) : tr(`${sc.name} has received it. You’ll be told of every change.`, `${sc.name} l’a reçue. Vous serez informé de chaque changement.`)}</p>
+      <button class="btn pri block" onclick="A.openApp('${a.id}')">${tr('Follow it in Track','La suivre dans Suivi')}</button>
+      <button class="btn out block" onclick="A.tab('schools')">${tr('Apply to another school','Postuler à une autre école')}</button>`;
+  }
+  return h + '</div>';
+}
+
+function scholPill(s) { const st = scholStatus(s); return st === 'open' ? `<span class="pill p-green">${tr('Open','Ouverte')}</span>` : st === 'soon' ? `<span class="pill p-amber">${tr('Closing soon','Bientôt close')}</span>` : `<span class="pill p-gray">${tr('Closed','Close')}</span>`; }
+function scholList() {
+  return header(tr('Scholarships','Bourses')) + `<div class="pad">
+    <div class="note n-blue" style="margin-top:0">🛡️ ${tr('Every listing is checked with the provider’s official source. Never pay anyone to apply for a scholarship.','Chaque annonce est vérifiée auprès de la source officielle. Ne payez jamais pour postuler à une bourse.')}</div>
+    ${SCHOLS.map(s => `<div class="card tapcard" onclick="A.schol('${s.id}')">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="font-weight:800;font-size:14px">${L(s.title)}</div>${scholPill(s)}</div>
+      <div class="small muted" style="margin:3px 0 6px">${L(s.prov)}</div>
+      <div class="small">🎓 ${L(s.level)}<br>💰 ${L(s.covers)}<br>📅 ${tr('Deadline','Date limite')}: <b>${fmt(s.deadline)}</b></div>
+      <div class="small muted" style="margin-top:6px">✓ ${tr('Last verified','Vérifiée le')} ${fmt(s.checked)}</div></div>`).join('')}</div>`;
+}
+function scholDetail(s) {
+  return header(L(s.title), true) + `<div class="pad">
+    <div style="font-size:18px;font-weight:900">${L(s.title)}</div><div class="small muted" style="margin-bottom:8px">${L(s.prov)}</div>${scholPill(s)}
+    <table class="facts" style="margin-top:10px">
+      <tr><td>${tr('Level','Niveau')}</td><td>${L(s.level)}</td></tr><tr><td>${tr('Field','Domaine')}</td><td>${L(s.field)}</td></tr>
+      <tr><td>${tr('Country of study','Pays d’études')}</td><td>${L(s.country)}</td></tr><tr><td>${tr('What it covers','Ce qu’elle couvre')}</td><td>${L(s.covers)} (${s.full ? tr('full','complète') : tr('partial','partielle')})</td></tr>
+      <tr><td>${tr('Who can apply','Qui peut postuler')}</td><td>${L(s.elig)}</td></tr><tr><td>${tr('Documents','Documents')}</td><td>${L(s.docs)}</td></tr>
+      <tr><td>${tr('Deadline','Date limite')}</td><td><b>${fmt(s.deadline)}</b></td></tr><tr><td>${tr('Last verified','Vérifiée le')}</td><td>${fmt(s.checked)}</td></tr></table>
+    <div class="note n-green"><b>${tr('How we verified this','Comment nous l’avons vérifiée')}</b><br>${L(s.how)}</div>
+    <button class="btn pri block" onclick="A.official()" ${scholStatus(s) === 'closed' ? 'disabled' : ''}>${tr('Open the official page','Ouvrir la page officielle')} ↗</button>
+    <button class="linkbtn" onclick="A.report()">⚑ ${tr('Report this listing','Signaler cette annonce')}</button></div>`;
+}
+
+function nextLine(a) {
+  const sn = school(a.school).name;
+  switch (a.status) {
+    case 'NS': return a.approval === 'declined' ? ['n-red', tr('Your parent did not approve this application.','Votre parent n’a pas approuvé cette candidature.')] : ['n-amber', tr('Waiting for your parent’s approval.','En attente de l’accord de votre parent.')];
+    case 'SUB': return ['n-blue', tr(`Sent. ${sn} usually answers within 14 days.`, `Envoyée. ${sn} répond en général sous 14 jours.`)];
+    case 'REC': case 'REV': return ['n-blue', tr(`${sn} is looking at your application.`, `${sn} examine votre candidature.`)];
+    case 'DOCS': return ['n-amber', L(a.docs)];
+    case 'INV': return a.invite.reply === 'yes' ? ['n-green', tr(`You confirmed the exam — ${fmt(a.invite.at, 'dowt')}.`, `Vous avez confirmé le concours — ${fmt(a.invite.at, 'dowt')}.`)] : ['n-amber', tr('Please confirm the exam invitation below.','Merci de confirmer l’invitation ci-dessous.')];
+    case 'OFFER': return ['n-purple', tr(`🎉 You have an offer! Reply before ${fmt(a.offer.replyBy)}.`, `🎉 Vous avez une offre ! Répondez avant le ${fmt(a.offer.replyBy)}.`)];
+    case 'ACC': return ['n-green', tr(`Congratulations! Enrolment and fees are now between you and ${sn}.`, `Félicitations ! L’inscription et les frais se règlent maintenant directement avec ${sn}.`)];
+    case 'DECL': return ['n-gray', tr('You declined this offer.','Vous avez refusé cette offre.')];
+    case 'NORESP': return ['n-amber', tr(`The reply deadline passed. ${sn} can still reopen the offer.`, `La date limite est passée. ${sn} peut encore rouvrir l’offre.`)];
+    case 'SDEC': return ['n-gray', tr('Not successful this time. Keep going — other schools are waiting.','Pas retenue cette fois. Continuez — d’autres écoles vous attendent.')];
+    case 'WD': return ['n-gray', tr('You withdrew this application.','Vous avez retiré cette candidature.')];
+  }
+  return ['n-gray', ''];
+}
+function trackList() {
+  let h = header(tr('My applications','Mes candidatures')) + `<div class="pad">`;
+  const need = needsAction();
+  if (need.length) h += `<div class="h3" style="margin-top:0">${tr('Needs your action','À faire')}</div>${actList()}`;
+  if (!S.apps.length) return h + `<p class="muted" style="text-align:center;margin-top:40px">${tr('No applications yet — find a school and apply.','Pas encore de candidature — trouvez une école et postulez.')}</p><button class="btn pri block" onclick="A.tab('schools')">${tr('Find a school','Trouver une école')}</button></div>`;
+  h += `<div class="h3">${tr('All applications','Toutes les candidatures')}</div>`;
+  h += S.apps.map(a => { const sc = school(a.school), nl = nextLine(a);
+    return `<div class="card tapcard" onclick="A.openApp('${a.id}')"><div class="row" style="align-items:flex-start;gap:10px">${crest(sc, 38)}<div style="flex:1;min-width:0">
+      <div style="font-weight:800;font-size:13.5px">${sc.name}</div><div class="small muted">${progName(a)} · ${a.id}</div>
+      <div style="margin-top:6px">${pill(a.status)}</div><div class="small" style="margin-top:6px;color:#475569">${nl[1]}</div></div></div></div>`; }).join('');
+  return h + `<p class="small muted">🔒 ${tr('Only you, your parent and the school you applied to can see an application.','Seuls vous, votre parent et l’école concernée voient une candidature.')}</p></div>`;
+}
+function byLabel(h, a) {
+  const sn = school(a.school).name;
+  return ({ you: tr('You','Vous'), father: tr('Your parent · WhatsApp link','Votre parent · lien WhatsApp'), dash: sn + ' · ' + tr('dashboard','tableau de bord'), email: sn + ' · ' + tr('email button','bouton e-mail'), kresta: 'KRESTA' })[h.by];
+}
+function trackDetail(a) {
+  const sc = school(a.school), s = S.student, nl = nextLine(a);
+  let h = header(sc.name, true) + `<div class="pad">
+    <div class="row" style="gap:10px">${crest(sc, 44)}<div><div style="font-weight:900">${sc.name}</div><div class="small muted">${progName(a)}</div></div></div>
+    <div class="row wrap" style="margin-top:10px;gap:6px">${pill(a.status)}<span class="pill p-gray">${a.id}</span></div>
+    <div class="note ${nl[0]}">${nl[1]}</div>`;
+  if (a.status === 'NS' && a.approval === 'pending') h += `<p class="small muted">${tr(`A secure link was sent to ${mask(s.parentPhone)} by WhatsApp. If WhatsApp fails, it is sent by SMS.`, `Un lien sécurisé a été envoyé au ${mask(s.parentPhone)} par WhatsApp. En cas d’échec, il part par SMS.`)}</p>`;
+  if (a.status === 'DOCS') h += `<button class="btn pri block" onclick="A.docsUp('${a.id}')">📎 ${tr('Upload birth certificate','Téléverser l’acte de naissance')}</button>`;
+  if (a.invite && (a.status === 'INV' || a.invite.reply)) {
+    h += `<div class="card" style="border-color:#fcd34d"><div style="font-weight:800">📝 ${tr('Entrance exam','Concours d’entrée')}</div>
+      <div class="small" style="margin:4px 0 8px">${fmt(a.invite.at, 'dowt')}<br>${L(a.invite.place)}</div>
+      ${!a.invite.reply ? `<div class="row"><button class="btn ok sm" style="flex:1" onclick="A.inv('${a.id}',true)">✓ ${tr('Confirm','Confirmer')}</button><button class="btn out sm" style="flex:1" onclick="A.inv('${a.id}',false)">${tr('I can’t attend','Je ne peux pas venir')}</button></div><div class="small muted" style="margin-top:6px">${tr('One tap — no chat needed.','Un geste — pas besoin de discussion.')}</div>`
+        : `<span class="pill ${a.invite.reply === 'yes' ? 'p-green' : 'p-gray'}">${a.invite.reply === 'yes' ? '✓ ' + tr('Confirmed','Confirmé') : tr('You can’t attend','Vous ne pouvez pas venir')}</span>`}</div>`;
+  }
+  if (a.offer && ['OFFER', 'ACC', 'DECL', 'NORESP'].includes(a.status)) {
+    h += `<div class="card" style="border:2px solid #c4b5fd"><div style="font-weight:900;color:#6d28d9">🎉 ${tr('Offer from','Offre de')} ${sc.name}</div>
+      <div class="small" style="margin:6px 0">${esc(L(a.offer.cond))}</div>
+      <table class="facts"><tr><td>${tr('Reply before','Répondre avant le')}</td><td><b>${fmt(a.offer.replyBy, 'dt')}</b></td></tr>
+      <tr><td>${tr('Parents’ meeting','Réunion des parents')}</td><td>${fmt(a.offer.meeting, 'dowt')}<br><span class="muted">${tr('Optional — missing it never cancels the offer.','Facultative — la manquer n’annule jamais l’offre.')}</span></td></tr></table>
+      ${a.status === 'OFFER' ? `<div class="row" style="margin-top:10px"><button class="btn ok" style="flex:1" onclick="A.offerReply('${a.id}',true)">✓ ${tr('Accept','Accepter')}</button><button class="btn out" style="flex:1" onclick="A.offerReply('${a.id}',false)">${tr('Decline','Refuser')}</button></div>
+        <button class="linkbtn" onclick="A.noResp('${a.id}')">🧪 ${tr(`Demo: what if Neba doesn’t reply before ${fmt(a.offer.replyBy)}?`, `Démo : et si Neba ne répond pas avant le ${fmt(a.offer.replyBy)} ?`)}</button>` : ''}</div>`;
+  }
+  if (a.status === 'ACC' && !S.ui.suggestOff) {
+    const others = S.apps.filter(o => o.id !== a.id && ACTIVE.includes(o.status));
+    if (others.length) h += `<div class="card" style="background:#f8fafc"><div style="font-weight:800;font-size:13px">💡 ${tr('Withdraw your other applications?','Retirer vos autres candidatures ?')}</div>
+      <div class="small muted" style="margin:4px 0 8px">${tr('This frees the place for another student. KRESTA never does it for you — you decide.','Cela libère la place pour un autre élève. KRESTA ne le fait jamais à votre place — vous décidez.')}</div>
+      ${others.map(o => `<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small"><b>${school(o.school).name}</b> · ${pill(o.status)}</span><button class="btn bad sm" onclick="A.wd('${o.id}')">${S.ui.wdArm === o.id ? tr('Tap again to confirm','Touchez encore pour confirmer') : tr('Withdraw','Retirer')}</button></div>`).join('')}
+      <button class="btn out sm" onclick="A.sugOff()">${tr('Keep them for now','Les garder pour l’instant')}</button></div>`;
+  }
+  if (a.fee.amount) {
+    h += `<div class="h3">💰 ${tr('Application fee','Frais de dossier')} — ${money(a.fee.amount)}</div><div class="card">`;
+    h += `<div class="small" style="margin-bottom:8px">${tr(`Pay directly to ${sc.name} — Mobile Money ${sc.momo}. KRESTA never takes school fees.`, `Payez directement à ${sc.name} — Mobile Money ${sc.momo}. KRESTA n’encaisse jamais de frais scolaires.`)}</div>`;
+    if (a.fee.status === 'due' && a.status === 'NS') h += `<div class="small muted">${tr('You can upload your receipt once your application is sent.','Vous pourrez téléverser le reçu une fois la candidature envoyée.')}</div>`;
+    else if (a.fee.status === 'due' && !S.ui.picked[a.id]) h += `<button class="btn out block" onclick="A.pick('${a.id}')">📷 ${tr('Choose receipt photo','Choisir la photo du reçu')}</button><div class="small muted" style="margin-top:6px">JPEG, PNG ${tr('or','ou')} PDF</div>`;
+    else if (a.fee.status === 'due') h += `<div class="row" style="gap:10px;align-items:flex-start"><div class="thumb">🧾<br>MoMo<br>${num(a.fee.amount)}</div><div class="small"><b>momo_receipt.jpg</b><br>3.2 MB → <b>410 KB</b><br><span style="color:#047857">✓ ${tr('Amount, date and reference still readable','Montant, date et référence toujours lisibles')}</span></div></div>
+      <button class="btn pri block" onclick="A.upload('${a.id}')">${tr('Upload receipt','Téléverser le reçu')}</button>`;
+    else if (a.fee.status === 'uploaded') h += `<div class="note n-blue" style="margin:0">🧾 ${tr(`Receipt sent to ${sc.name} only. Waiting for the school to check its own records.`, `Reçu envoyé à ${sc.name} uniquement. L’école vérifie ses propres relevés.`)}</div>`;
+    else h += `<div class="note n-green" style="margin:0">✓ ${tr(`Fee received — marked by ${sc.name}. KRESTA does not hold or check payments.`, `Frais reçus — indiqué par ${sc.name}. KRESTA ne détient ni ne vérifie les paiements.`)}</div>`;
+    h += `</div>`;
+  }
+  const shared = [tr('Name, KRESTA ID, date of birth','Nom, identifiant, date de naissance'), tr('School and class','École et classe')];
+  if (a.phone) shared.push(tr('Phone number','Numéro de téléphone')); if (a.report) shared.push(tr('Report card','Bulletin'));
+  h += `<div class="h3">🔒 ${tr(`What ${sc.name} can see`, `Ce que ${sc.name} peut voir`)}</div><div class="small muted">${shared.join(' · ')}</div>`;
+  h += `<div class="h3">🕑 ${tr('History','Historique')}</div><div class="tl">${a.hist.map(x => `<div class="it ${x.s ? '' : 'n'}">${x.s ? pill(x.s) : ''} ${x.note ? `<div>${L(x.note)}</div>` : ''}<div class="small muted">${byLabel(x, a)} · ${fmt(x.at, 'dt')}</div></div>`).join('')}</div>`;
+  if (ACTIVE.includes(a.status) && a.status !== 'NS') h += `<button class="btn bad sm" style="margin-top:6px" onclick="A.wd('${a.id}')">${S.ui.wdArm === a.id ? tr('Tap again to confirm','Touchez encore pour confirmer') : tr('Withdraw this application','Retirer cette candidature')}</button>`;
+  return h + '</div>';
+}
+
+function qrSvg() {
+  let seed = 482910; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const n = 25, cells = [];
+  const finder = (x, y, i, j) => { const dx = i - x, dy = j - y; if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null; return (dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4)); };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let v = finder(0, 0, i, j); if (v === null) v = finder(n - 7, 0, i, j); if (v === null) v = finder(0, n - 7, i, j);
+    if (v === null) v = (i < 8 && j < 8) || (i > n - 9 && j < 8) || (i < 8 && j > n - 9) ? false : rnd() > 0.52;
+    if (v) cells.push(`<rect x="${i}" y="${j}" width="1" height="1"/>`);
+  }
+  return `<svg viewBox="0 0 ${n} ${n}" width="100%" height="100%" fill="#0f172a" shape-rendering="crispEdges">${cells.join('')}</svg>`;
+}
+function myId() {
+  const s = S.student, sc = school(s.school), st = s.idStatus;
+  const label = st === 'verified' ? `✓ ${tr('SCHOOL-VERIFIED','VÉRIFIÉ PAR L’ÉCOLE')}` : tr('SELF-DECLARED','DÉCLARÉ PAR L’ÉLÈVE');
+  let note;
+  if (st === 'verified') note = `<div class="note n-green">✓ <b>${tr('School-verified','Vérifié par l’école')}</b> — ${tr(`confirmed by ${sc.name} on ${fmt(T.verify)}. Schools and partners can trust this ID.`, `confirmé par ${sc.name} le ${fmt(T.verify)}. Les écoles et partenaires peuvent s’y fier.`)}</div>`;
+  else if (st === 'pending') note = `<div class="note n-amber">⏳ <b>${tr('Self-declared','Déclaré par l’élève')}</b> — ${tr(`we asked ${sc.name} to confirm you attend. You can already search and apply.`, `nous avons demandé à ${sc.name} de confirmer votre inscription. Vous pouvez déjà chercher et postuler.`)}</div>`;
+  else if (st === 'rejected') note = `<div class="note n-red">${tr(`${sc ? sc.name : ''} could not confirm you: “Class does not match our register.”`, `${sc ? sc.name : ''} n’a pas pu vous confirmer : « La classe ne correspond pas à notre registre. »`)}</div><button class="btn out block" onclick="A.resendId()">${tr('Correct and resend','Corriger et renvoyer')}</button>`;
+  else note = `<div class="note n-gray"><b>${tr('Self-declared','Déclaré par l’élève')}</b> — ${tr('your school is not on KRESTA yet. You can still search and apply; when it joins, it can confirm you.','votre école n’est pas encore sur KRESTA. Vous pouvez quand même chercher et postuler ; quand elle rejoindra KRESTA, elle pourra vous confirmer.')}</div>`;
+  return header(tr('My KRESTA ID','Mon identifiant KRESTA')) + `<div class="pad">
+    <div class="idcard"><div class="row" style="justify-content:space-between"><span style="font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.85">KRESTA ID · ${tr('STUDENT','ÉLÈVE')}</span><span class="pill" style="background:${st === 'verified' ? '#dcfce7' : '#fef3c7'};color:${st === 'verified' ? '#047857' : '#92400e'}">${label}</span></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:12px"><div>
+        <div class="idnum">KR-482910</div><div style="font-size:16px;font-weight:800;margin-top:4px">${esc(s.name)}</div>
+        <div style="font-size:12px;opacity:.9">${sc ? sc.name : tr('School not listed','École non listée')}<br>${esc(s.level)} · ${s.track}</div></div>
+        <div class="qr" onclick="A.qr()" style="cursor:pointer">${qrSvg()}</div></div></div>
+    ${note}
+    <div class="card small"><div class="row" style="justify-content:space-between;padding:4px 0"><span class="muted">${tr('Phone','Téléphone')}</span><span>${esc(s.phone)} <span style="color:#047857">✓</span></span></div>
+      <div class="row" style="justify-content:space-between;padding:4px 0"><span class="muted">${tr('Language','Langue')}</span><span>${s.lang === 'fr' ? 'Français' : 'English'}</span></div>
+      <div class="row" style="justify-content:space-between;padding:4px 0"><span class="muted">${tr('Parent / guardian','Parent / tuteur')}</span><span>${esc(s.parentName)} · ${mask(s.parentPhone)}</span></div></div>
+    <button class="btn out block" onclick="A.qr()">${tr('Show my QR code to a school','Montrer mon code QR à une école')}</button>
+    <button class="btn out block" onclick="A.myData()">${tr('My data: view, correct or delete','Mes données : consulter, corriger, supprimer')}</button></div>`;
+}
+
+/* ---------- Father's phone (WhatsApp) ---------- */
+function fatherPhone() {
+  const s = S.student;
+  if (S.fui.page) {
+    const a = app(S.fui.page), sc = school(a.school);
+    const shared = [tr('Name, KRESTA ID, date of birth','Nom, identifiant, date de naissance'), tr('School and class','École et classe')];
+    if (a.phone) shared.push(tr('Phone number','Numéro de téléphone')); if (a.report) shared.push(tr('Report card','Bulletin'));
+    return phone(`<div class="ph" style="background:#f8fafc"><button class="back" onclick="A.fclose()">‹</button><h2 style="font-size:13px">🔒 kresta · ${tr('secure link','lien sécurisé')}</h2></div><div class="scroll"><div class="pad">
+      <div class="small muted">${tr('No account needed','Aucun compte nécessaire')}</div>
+      <div style="font-size:19px;font-weight:900;margin:6px 0 12px">${tr(`Approve ${first()}’s application?`, `Approuver la candidature de ${first()} ?`)}</div>
+      <div class="card"><table class="facts">
+        <tr><td>${tr('Student','Élève')}</td><td>${esc(s.name)} (16) · KR-482910</td></tr>
+        <tr><td>${tr('School','École')}</td><td>${sc.name} <span class="pill p-green">✓ ${tr('Verified','Vérifiée')}</span></td></tr>
+        <tr><td>${tr('Programme','Filière')}</td><td>${progName(a)}</td></tr>
+        <tr><td>${tr('Application fee','Frais de dossier')}</td><td>${a.fee.amount ? money(a.fee.amount) + ' — ' + tr('paid directly to the school','payés directement à l’école') : tr('None','Aucun')}</td></tr>
+        <tr><td>${tr('Information shared','Informations partagées')}</td><td>${shared.join('<br>')}</td></tr></table></div>
+      <button class="btn ok block" onclick="A.fdecide('${a.id}',true)">✓ ${tr('Approve','Approuver')}</button>
+      <button class="btn bad block" onclick="A.fdecide('${a.id}',false)">${tr('Decline','Refuser')}</button>
+      <p class="small muted" style="text-align:center">${tr('This link works once and expires on 17 Dec 2026.','Ce lien ne fonctionne qu’une fois et expire le 17 déc. 2026.')}</p></div></div>`, 'father');
+  }
+  let msgs = '';
+  if (s.created) msgs += `<div class="bub">${tr(`Hello Mr. Tanyi 👋 ${esc(first())} added you as his parent on KRESTA. When he applies to a school, we will ask for your approval here.`, `Bonjour M. Tanyi 👋 ${esc(first())} vous a ajouté comme parent sur KRESTA. Quand il postulera dans une école, nous vous demanderons votre accord ici.`)}<div class="tm">${hhmm(T.signup)}</div></div>`;
+  S.apps.filter(a => a.approval).forEach(a => {
+    const sc = school(a.school), pending = a.approval === 'pending';
+    msgs += `<div class="bub">${tr(`<b>${esc(first())}</b> (KR-482910) wants to apply to <b>${sc.name}</b> — ${progName(a)}. Application fee: ${a.fee.amount ? money(a.fee.amount) : '0'}, paid directly to the school. Please review and approve.`, `<b>${esc(first())}</b> (KR-482910) souhaite postuler à <b>${sc.name}</b> — ${progName(a)}. Frais de dossier : ${a.fee.amount ? money(a.fee.amount) : '0'}, payés directement à l’école. Merci de vérifier et d’approuver.`)}
+      <span class="lnk ${pending ? '' : 'used'}" ${pending ? `onclick="A.fopen('${a.id}')"` : ''}>${pending ? tr('Review the application ›','Voir la candidature ›') : tr('Link already used','Lien déjà utilisé')}</span><div class="tm">${hhmm(a.hist[0].at)}</div></div>`;
+    if (!pending) msgs += `<div class="bub">${a.approval === 'approved'
+      ? tr(`✅ Confirmation: you approved application <b>${a.id}</b> to ${sc.name} on ${fmt(a.approvedAt, 'dt')}. It has been sent to the school. Not you? Reply STOP.`, `✅ Confirmation : vous avez approuvé la candidature <b>${a.id}</b> à ${sc.name} le ${fmt(a.approvedAt, 'dt')}. Elle a été envoyée à l’école. Ce n’était pas vous ? Répondez STOP.`)
+      : tr(`Confirmation: you declined application <b>${a.id}</b> to ${sc.name}. Nothing was sent to the school.`, `Confirmation : vous avez refusé la candidature <b>${a.id}</b> à ${sc.name}. Rien n’a été envoyé à l’école.`)}<div class="tm">${hhmm(a.approvedAt)}</div></div>`;
+  });
+  if (!msgs) msgs = `<div class="wa-day"><span>${tr('No messages yet','Pas encore de messages')}</span></div>`;
+  return phone(`<div class="wa-h"><span style="font-size:20px">‹</span><div class="wa-av">K</div><div style="flex:1"><div style="font-weight:800;font-size:14px">KRESTA ✔</div><div style="font-size:11px;opacity:.85">${tr('Business account','Compte professionnel')}</div></div></div>
+    <div class="wa-body"><div class="wa-day"><span>${fmt(T.today)}</span></div>${msgs}</div>
+    <div class="wa-in"><div>${tr('Message','Message')}</div></div>`, 'father');
+}
+
+/* ---------- School dashboard ---------- */
+function browserBar(url) { return `<div class="bbar"><span class="bd" style="background:#f87171"></span><span class="bd" style="background:#fbbf24"></span><span class="bd" style="background:#34d399"></span><div class="burl">🔒 ${url}</div></div>`; }
+function schoolDash() {
+  const sc = school('bfc'), u = S.sui, st = S.student;
+  const mine = S.apps.filter(a => a.school === 'bfc' && a.status !== 'NS');
+  const pendingIds = st.created && st.idStatus === 'pending' ? 1 : 0;
+  let h = `<div class="browser">${browserBar('KRESTA · ' + tr('School dashboard','Tableau de bord école'))}
+    <div class="dash-h">${crest(sc, 40)}<div style="flex:1"><div style="font-weight:900">${sc.name}</div><div class="small muted">${sc.town} · <span style="color:#047857;font-weight:700">✓ ${tr('Verified','Vérifiée')}</span></div></div>
+      <div class="row small"><div class="av" style="width:32px;height:32px;font-size:13px;margin:0;background:#7c3aed">F</div><span>${tr('Mrs. Fon','Mme Fon')}<br><span class="muted">Admin</span></span></div></div>
+    <div class="dtabs"><button class="dtab ${u.tab === 'ids' ? 'on' : ''}" onclick="A.stab('ids')">${tr('Student ID requests','Demandes d’identifiants')} ${pendingIds ? `<span class="pill p-red">${pendingIds}</span>` : ''}</button>
+      <button class="dtab ${u.tab === 'apps' ? 'on' : ''}" onclick="A.stab('apps')">${tr('Applications','Candidatures')} <span class="pill p-blue">${mine.length + 2}</span></button>
+      <button class="dtab off" title="Phase 2">${tr('Posts (coming later)','Publications (plus tard)')}</button></div>`;
+  if (u.tab === 'ids') {
+    const row = (nm, lvl, right) => `<div class="card row" style="justify-content:space-between;gap:10px"><div class="row"><div class="av" style="width:36px;height:36px;font-size:14px;margin:0;background:#64748b">${nm[0]}</div><div><b>${nm}</b><div class="small muted">${lvl}</div></div></div><div class="row">${right}</div></div>`;
+    h += `<div class="ddet" data-sk="sd:ids"><div class="h3" style="margin-top:0">${tr('Students who say they attend your school','Élèves qui déclarent fréquenter votre école')}</div>
+      <p class="small muted">${tr('Only your school can confirm that a student really attends it. Confirmed students get a School-verified KRESTA ID.','Seule votre école peut confirmer qu’un élève la fréquente. Les élèves confirmés obtiennent un identifiant « Vérifié par l’école ».')}</p>`;
+    if (st.created) {
+      const right = st.idStatus === 'pending' ? `<button class="btn ok sm" onclick="A.confirmId()">✓ ${tr('Confirm','Confirmer')}</button><button class="btn bad sm" onclick="A.rejectId()">${tr('Reject','Rejeter')}</button>`
+        : st.idStatus === 'verified' ? `<span class="pill p-green">✓ ${tr('Confirmed just now','Confirmé à l’instant')}</span>` : `<span class="pill p-red">${tr('Rejected — reason sent','Rejeté — motif envoyé')}</span>`;
+      h += row(esc(st.name), `${esc(st.level)} · ${st.track} · ${tr('born','né le')} ${fmt(st.dob)} · ${tr('requested','demande du')} ${fmt(T.signup, 'dt')}`, right);
+    } else h += `<p class="muted small">${tr('No new requests.','Aucune nouvelle demande.')}</p>`;
+    h += row('Ayuk Brenda', 'Form 5 · GCE', `<span class="pill p-green">✓ ${tr('Confirmed','Confirmée')} · 2 ${MON[P.lang][11]}</span>`);
+    h += row('Fru Emmanuel', 'Lower Sixth · GCE', `<span class="pill p-green">✓ ${tr('Confirmed','Confirmé')} · 1 ${MON[P.lang][11]}</span>`);
+    return h + `</div></div>`;
+  }
+  const sel = mine.find(a => a.id === u.sel) || mine[0];
+  h += `<div class="dgrid"><div class="dlist" data-sk="sd:list">
+    ${mine.map(a => `<div class="drow ${sel && sel.id === a.id ? 'on' : ''}" onclick="A.ssel('${a.id}')"><b>${esc(S.student.name)}</b><div class="small muted">${a.id} · ${progName(a)}</div><div style="margin-top:4px">${pill(a.status)}</div></div>`).join('')}
+    <div class="drow fake"><b>Ayuk Brenda</b><div class="small muted">BF-2027</div><div style="margin-top:4px">${pill('REV')}</div></div>
+    <div class="drow fake"><b>Mbah Junior</b><div class="small muted">BF-2029</div><div style="margin-top:4px">${pill('OFFER')}</div></div></div>
+    <div class="ddet" data-sk="sd:det">`;
+  if (!sel) h += `<p class="muted">${tr('No new applications yet. A minor’s application appears here only after a parent approves it.','Pas encore de nouvelle candidature. La candidature d’un mineur n’apparaît ici qu’après l’accord d’un parent.')}</p>`;
+  else h += dashDetail(sel);
+  return h + `<p class="small muted" style="margin-top:18px">🔒 ${tr('You only see applications sent to Bright Future College. Please answer within 14 days.','Vous ne voyez que les candidatures envoyées à Bright Future College. Merci de répondre sous 14 jours.')}</p></div></div></div>`;
+}
+function dashDetail(a) {
+  const s = S.student, u = S.sui;
+  let h = `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><div><div style="font-size:17px;font-weight:900">${esc(s.name)}</div><div class="small muted">${a.id} · ${progName(a)}</div></div>${pill(a.status)}</div>
+    <div class="card small" style="margin-top:12px"><b>${tr('Shared by the student for this application','Partagé par l’élève pour cette candidature')}</b>
+      <table class="facts" style="margin-top:6px"><tr><td>KRESTA ID</td><td>KR-482910 ${s.idStatus === 'verified' ? `<span class="pill p-green">✓ ${tr('School-verified','Vérifié par l’école')}</span>` : ''}</td></tr>
+      <tr><td>${tr('Date of birth','Date de naissance')}</td><td>${fmt(s.dob)} (16)</td></tr><tr><td>${tr('School / class','École / classe')}</td><td>${school(s.school).name} · ${esc(s.level)} · ${s.track}</td></tr>
+      ${a.phone ? `<tr><td>${tr('Phone','Téléphone')}</td><td>${esc(s.phone)}</td></tr>` : ''}
+      <tr><td>${tr('Parent approval','Accord parental')}</td><td>✓ ${tr('Approved','Approuvé')} · ${fmt(a.approvedAt || T.approve, 'dt')}</td></tr></table>
+      ${a.report ? `<div class="row" style="margin-top:8px"><div class="thumb">📄<br>${tr('Report card','Bulletin')}<br>Form 5</div></div>` : ''}</div>`;
+  h += `<div class="card small"><b>💰 ${tr('Application fee','Frais de dossier')} — ${money(a.fee.amount)}</b><div style="margin-top:8px">`;
+  if (a.fee.status === 'due') h += `<span class="muted">${tr('No receipt uploaded yet.','Aucun reçu téléversé.')}</span>`;
+  else if (a.fee.status === 'uploaded') h += `<div class="row" style="gap:12px;align-items:flex-start"><div class="thumb">🧾<br>MoMo<br>${num(a.fee.amount)}</div><div><div>${tr('Receipt uploaded by the student.','Reçu téléversé par l’élève.')}</div><div class="muted" style="margin:4px 0 8px">${tr('Check your own Mobile Money or bank records first, then:','Vérifiez d’abord vos relevés Mobile Money ou bancaires, puis :')}</div><button class="btn ok sm" onclick="A.sdo('${a.id}','fee')">✓ ${tr('Fee received','Frais reçus')}</button></div></div>`;
+  else h += `<span class="pill p-green">✓ ${tr('Fee received (marked by you)','Frais reçus (indiqué par vous)')}</span>`;
+  h += `</div></div><div class="h3">${tr('Your answer','Votre réponse')}</div>`;
+  const B = (kind, label, cls) => `<button class="btn ${cls || 'out'} sm" onclick="A.sdo('${a.id}','${kind}')">${label}</button>`;
+  const offerBtn = `<button class="btn pri sm" onclick="A.offerForm('${a.id}')">🎉 ${tr('Make an offer','Faire une offre')}</button>`;
+  const decl = B('decline', tr('Decline','Refuser'), 'bad');
+  if (u.offerForm) {
+    h += `<div class="card"><div class="fld"><label>${tr('Offer conditions','Conditions de l’offre')}</label><textarea rows="4" oninput="A.ocond(this.value)">${esc(u.offer.text)}</textarea></div>
+      <table class="facts small"><tr><td>${tr('Reply deadline','Date limite de réponse')}</td><td><b>${fmt(T.replyBy, 'dt')}</b></td></tr><tr><td>${tr('Optional meeting','Réunion facultative')}</td><td>${fmt(T.meeting, 'dowt')} — ${tr('parents’ welcome meeting','réunion d’accueil des parents')}</td></tr></table>
+      <p class="small muted">${tr('Only the reply deadline can expire an offer. Missing the optional meeting never cancels it.','Seule la date limite de réponse peut faire expirer une offre. Manquer la réunion facultative ne l’annule jamais.')}</p>
+      <div class="row"><button class="btn pri sm" onclick="A.sendOffer('${a.id}')">${tr('Send offer','Envoyer l’offre')}</button><button class="btn out sm" onclick="A.cancelOffer()">${tr('Cancel','Annuler')}</button></div></div>`;
+  } else if (a.status === 'SUB') h += `<div class="row wrap">${B('received', '📥 ' + tr('Mark as received','Marquer comme reçue'), 'pri')}${decl}</div>`;
+  else if (['REC', 'REV'].includes(a.status)) h += `<div class="row wrap">${B('docs', '📎 ' + tr('Request more documents','Demander des documents'))}${B('invite', '📝 ' + tr('Invite to exam or interview','Inviter à un examen ou entretien'))}${offerBtn}${decl}</div>`;
+  else if (a.status === 'DOCS') h += `<p class="small muted">${tr('Waiting for the student’s document.','En attente du document de l’élève.')}</p><div class="row wrap">${B('invite', '📝 ' + tr('Invite to exam or interview','Inviter à un examen ou entretien'))}${offerBtn}${decl}</div>`;
+  else if (a.status === 'INV') h += `<div class="note n-amber">📝 ${tr('Entrance exam','Concours d’entrée')}: ${fmt(a.invite.at, 'dowt')} — ${a.invite.reply === 'yes' ? '<b>' + tr('Neba confirmed ✓','Neba a confirmé ✓') + '</b>' : a.invite.reply === 'no' ? tr('Neba cannot attend','Neba ne peut pas venir') : tr('waiting for Neba’s reply','en attente de la réponse de Neba')}</div><div class="row wrap">${offerBtn}${decl}</div>`;
+  else if (a.status === 'OFFER') h += `<div class="note n-purple">🎉 ${tr(`Offer sent. Waiting for Neba’s answer before ${fmt(a.offer.replyBy)}.`, `Offre envoyée. En attente de la réponse de Neba avant le ${fmt(a.offer.replyBy)}.`)}</div>`;
+  else if (a.status === 'NORESP') h += `<div class="note n-amber">${tr('No reply before the deadline. You can give Neba more time.','Pas de réponse avant la date limite. Vous pouvez laisser plus de temps à Neba.')}</div><button class="btn pri sm" onclick="A.reopen('${a.id}')">↻ ${tr('Reopen the offer','Rouvrir l’offre')}</button>`;
+  else if (a.status === 'ACC') h += `<div class="note n-green">🎉 ${tr('Neba accepted your offer! Next step: enrolment directly with your school.','Neba a accepté votre offre ! Prochaine étape : l’inscription directement avec votre école.')}</div>`;
+  else h += `<div class="note n-gray">${L(ST[a.status])}</div>`;
+  return h;
+}
+
+/* ---------- Email-only school ---------- */
+function emailBox() {
+  const a = app('HC-1187'), s = S.student, sc = school('hcc');
+  if (!a) return '';
+  const last = S.eui.last;
+  const done = { received: tr('Received','Reçue'), docs: L(ST.DOCS), invite: L(ST.INV), offer: L(ST.OFFER), fee: tr('Fee received','Frais reçus'), decline: L(ST.SDEC) };
+  const final = ['OFFER', 'ACC', 'DECL', 'NORESP', 'SDEC', 'WD'].includes(a.status);
+  const btn = (kind, label, color, disabled) => `<button class="mbtn ${last === kind ? 'used' : ''}" style="background:${color}" onclick="A.mail('${kind}')" ${disabled ? 'disabled' : ''}>${label}</button>`;
+  return `<div class="browser">${browserBar(tr('Mail — admissions · Hilltop Comprehensive College','Messagerie — admissions · Hilltop Comprehensive College'))}
+    <div class="mail"><div class="mlist">
+      <div class="mrow on"><b>KRESTA ${tr('Applications','Candidatures')}</b><div class="small">${tr('New application','Nouvelle candidature')} ${a.id} — ${esc(s.name)}</div></div>
+      <div class="mrow"><b>${tr('Parents’ association','Association des parents')}</b><div class="small muted">${tr('Minutes of the meeting','Compte rendu de réunion')}</div></div>
+      <div class="mrow"><b>${tr('Staff room','Salle des profs')}</b><div class="small muted">${tr('January timetable','Emploi du temps de janvier')}</div></div></div>
+    <div class="mbody" data-sk="mail">
+      ${last ? `<div class="note n-green">✓ ${tr(`Done — KRESTA updated Neba’s application: “${done[last]}”. Neba has been told.`, `C’est fait — KRESTA a mis à jour la candidature de Neba : « ${done[last]} ». Neba a été prévenu.`)}</div>` : ''}
+      <div style="font-size:17px;font-weight:900">${tr('New application','Nouvelle candidature')} ${a.id} — ${esc(s.name)} (${progName(a)})</div>
+      <div class="small muted" style="margin:4px 0 14px">${tr('From','De')}: KRESTA ${tr('Applications','Candidatures')} · ${tr('To','À')}: admissions, ${sc.name} · ${fmt(a.approvedAt || T.happ, 'dt')}</div>
+      <p>${tr('Hello,','Bonjour,')}<br>${tr(`${esc(s.name)} has applied to ${sc.name} through KRESTA. You don’t need a KRESTA account to answer — just click a button below.`, `${esc(s.name)} a postulé à ${sc.name} via KRESTA. Pas besoin de compte KRESTA pour répondre — cliquez simplement sur un bouton ci-dessous.`)}</p>
+      <table class="mtable">
+        <tr><td>${tr('Student','Élève')}</td><td>${esc(s.name)} · KR-482910 ${s.idStatus === 'verified' ? '(' + tr('School-verified','Vérifié par l’école') + ' ✓)' : ''}</td></tr>
+        <tr><td>${tr('Date of birth','Date de naissance')}</td><td>${fmt(s.dob)} (16)</td></tr>
+        <tr><td>${tr('Current school','École actuelle')}</td><td>${school(s.school).name} · ${esc(s.level)} · ${s.track}</td></tr>
+        <tr><td>${tr('Programme','Filière')}</td><td>${progName(a)}</td></tr>
+        <tr><td>${tr('Parent approval','Accord parental')}</td><td>✓ ${tr('Approved by parent','Approuvé par le parent')} · ${fmt(a.approvedAt || T.happ, 'dt')}</td></tr>
+        <tr><td>${tr('Application fee','Frais de dossier')}</td><td>${money(a.fee.amount)} — ${a.fee.status === 'received' ? '✓ ' + tr('marked as received','marqués comme reçus') : tr('receipt attached: momo_receipt_hilltop.jpg','reçu joint : momo_receipt_hilltop.jpg')}</td></tr>
+        <tr><td>${tr('Status now','Statut actuel')}</td><td>${pill(a.status)}</td></tr></table>
+      <div class="mbtns">
+        ${btn('received', '📥 ' + tr('Mark as received','Marquer comme reçue'), '#1d4ed8', a.status !== 'SUB')}
+        ${btn('fee', '✓ ' + tr('Fee received','Frais reçus'), '#0f766e', a.fee.status !== 'uploaded')}
+        ${btn('docs', '📎 ' + tr('Request more documents','Demander des documents'), '#b45309', final || a.status === 'DOCS')}
+        ${btn('invite', '📝 ' + tr('Invite to exam or interview','Inviter à un examen ou entretien'), '#6d28d9', final || a.status === 'INV')}
+        ${btn('offer', '🎉 ' + tr('Make an offer','Faire une offre'), '#047857', final)}
+        ${btn('decline', tr('Decline','Refuser'), '#b91c1c', final)}</div>
+      <p class="small muted">🔒 ${tr('These buttons only work from this school’s registered email address and expire after a set time. No password needed.','Ces boutons ne fonctionnent que depuis l’adresse e-mail enregistrée de l’école et expirent après un certain temps. Aucun mot de passe nécessaire.')}</p>
+    </div></div></div>`;
+}
+
+/* ---------- Intro & wrap-up ---------- */
+function intro() {
+  const today = [tr('Travel to each school to buy forms','Se déplacer dans chaque école pour acheter des formulaires'), tr('Write the same details again and again','Écrire les mêmes informations encore et encore'), tr('Queue, pay transport, miss class days','Faire la queue, payer le transport, manquer des cours'), tr('Wait for weeks without news','Attendre des semaines sans nouvelles'), tr('Hard to know which schools and scholarships are real','Difficile de savoir quelles écoles et bourses sont réelles')];
+  const withK = [tr('Search verified schools from any phone','Chercher des écoles vérifiées depuis n’importe quel téléphone'), tr('Enter your details once','Saisir ses informations une seule fois'), tr('Apply to several schools in minutes','Postuler à plusieurs écoles en quelques minutes'), tr('Follow every answer in one place','Suivre chaque réponse au même endroit'), tr('Parents approve with one tap on WhatsApp','Les parents approuvent d’un geste sur WhatsApp')];
+  const cast = [['N', '#1d4ed8', 'Neba, 16', tr('Form 5 student in Buea','Élève de Form 5 à Buea')], ['P', '#0f766e', tr('Mr. Tanyi','M. Tanyi'), tr('Neba’s father — no account, just WhatsApp','Le père de Neba — pas de compte, juste WhatsApp')], ['F', '#7c3aed', tr('Mrs. Fon','Mme Fon'), tr('Admin at Bright Future College — uses the KRESTA dashboard','Administratrice à Bright Future College — utilise le tableau de bord KRESTA')], ['H', '#b45309', 'Hilltop College', tr('A school that answers by email only','Une école qui répond uniquement par e-mail')]];
+  return `<div class="hero">
+    <div class="row" style="gap:14px;margin-bottom:18px"><div class="logo-mark" style="width:56px;height:56px;font-size:26px;border-radius:16px">K</div><div><div style="font-weight:900;font-size:22px">KRESTA</div><div class="muted small">${tr('The education infrastructure for Cameroon','L’infrastructure de l’éducation au Cameroun')}</div></div></div>
+    <h2>${tr('One student ID. Every verified school. One place to follow every answer.','Un identifiant élève. Toutes les écoles vérifiées. Un seul endroit pour suivre chaque réponse.')}</h2>
+    <p class="lead">${tr('Today, a student who wants to apply to three schools often travels to each one, buys forms, queues, and then waits for weeks without news. KRESTA brings all of this to the phone — in English and French, and light enough for 3G.','Aujourd’hui, un élève qui veut postuler dans trois écoles doit souvent se rendre dans chacune, acheter des formulaires, faire la queue, puis attendre des semaines sans nouvelles. KRESTA met tout cela dans le téléphone — en anglais et en français, et assez léger pour la 3G.')}</p>
+    <div class="two"><div class="box" style="background:#fef2f2"><h4>😓 ${tr('Today','Aujourd’hui')}</h4><ul>${today.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="box" style="background:#ecfdf5"><h4>✅ ${tr('With KRESTA','Avec KRESTA')}</h4><ul>${withK.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+    <div class="sec">${tr('The people in this story','Les personnes de cette histoire')}</div>
+    <div class="cast">${cast.map(c => `<div class="person"><div class="av" style="background:${c[1]}">${c[0]}</div><b>${c[2]}</b><span>${c[3]}</span></div>`).join('')}</div>
+    <button class="btn pri" style="font-size:16px;padding:14px 22px" onclick="A.next()">${tr('Start the story','Commencer l’histoire')} →</button></div>`;
+}
+function wrapUp() {
+  const prom = [['🆓', tr('Free for students — students never pay KRESTA.','Gratuit pour les élèves — ils ne paient jamais KRESTA.')], ['⚖️', tr('No pay-to-rank — no school can buy a better position.','Aucun classement payant — aucune école ne peut acheter une meilleure place.')], ['✅', tr('Only schools verified by a KRESTA visit receive applications.','Seules les écoles vérifiées par une visite KRESTA reçoivent des candidatures.')], ['👪', tr('Parents approve every application of a minor.','Les parents approuvent chaque candidature d’un mineur.')], ['🔒', tr('Students own their data and choose what each school sees.','Les élèves possèdent leurs données et choisissent ce que voit chaque école.')], ['📶', tr('Built for low-cost phones, 3G, SMS and WhatsApp — in English and French.','Conçu pour les téléphones à bas prix, la 3G, les SMS et WhatsApp — en anglais et en français.')]];
+  const road = [['now', tr('Phase 1','Phase 1'), tr('First ~3 months','~3 premiers mois'), tr('KRESTA ID, school directory, apply & track, parent approval link, scholarships, basic feed. One city, 3–5 pilot schools.','Identifiant KRESTA, annuaire, candidatures et suivi, lien d’accord parental, bourses, fil de base. Une ville, 3 à 5 écoles pilotes.')],
+    ['', tr('Phase 2','Phase 2'), tr('Months 4–8','Mois 4 à 8'), tr('Document vault, full parent consent, schools posting news, more schools and cities.','Coffre-fort de documents, consentement parental complet, publications des écoles, plus d’écoles et de villes.')],
+    ['', tr('Phase 3','Phase 3'), tr('Months 6–12','Mois 6 à 12'), tr('“Sign in with KRESTA” for education apps, Learn section.','« Se connecter avec KRESTA » pour les applications éducatives, section Apprendre.')],
+    ['', tr('Phase 4','Phase 4'), tr('Year 2','Année 2'), tr('Mobile Money payments inside KRESTA, paid admission services.','Paiements Mobile Money dans KRESTA, services d’admission payants.')]];
+  return `<div class="hero"><h2>${tr('What just happened','Ce qui vient de se passer')}</h2><p class="lead">${tr('Neba applied to two schools without leaving home — and everyone always knew where things stood.','Neba a postulé à deux écoles sans quitter la maison — et tout le monde savait toujours où en était chaque dossier.')}</p>
+    <div class="stats"><div class="stat"><b>1</b><span>${tr('KRESTA ID for life','identifiant KRESTA pour la vie')}</span></div><div class="stat"><b>${S.apps.length}</b><span>${tr('schools applied to','écoles contactées')}</span></div><div class="stat"><b>0</b><span>${tr('trips to schools','déplacements')}</span></div><div class="stat"><b>0 FCFA</b><span>${tr('paid to KRESTA','payés à KRESTA')}</span></div></div>
+    <div class="sec">${tr('Our promises','Nos engagements')}</div><div class="prom">${prom.map(p => `<div><i>${p[0]}</i><span>${p[1]}</span></div>`).join('')}</div>
+    <div class="sec">${tr('Roadmap','Feuille de route')}</div><div class="road">${road.map(r => `<div class="ph4 ${r[0]}"><em>${r[2]}</em><b>${r[1]}${r[0] ? ' · ' + tr('this demo','cette démo') : ''}</b>${r[3]}</div>`).join('')}</div>
+    <button class="btn pri" style="font-size:15px;padding:13px 20px" onclick="A.restart()">↻ ${tr('Play the story again','Rejouer l’histoire')}</button></div>`;
+}
+
+/* ---------- start ---------- */
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') A.next(); else if (e.key === 'ArrowLeft') A.prev();
+});
+(function () { const h = parseInt(location.hash.slice(1), 10); go(isNaN(h) ? 0 : Math.max(0, Math.min(h, SC.length - 1))); })();
+</script>
+</body>
+</html>
